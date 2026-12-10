@@ -1,2 +1,9 @@
-// Firebase 콘솔의 웹 앱 설정 객체를 그대로 붙여 넣으세요.
-export const firebaseConfig = { apiKey: 'PASTE_API_KEY', authDomain:'our-days-2hj.firebaseapp.com', projectId:'our-days-2hj', appId:'PASTE_APP_ID' };
+export const firebaseConfig = {
+  apiKey: "AIzaSyDTQPCtmUlHeh0gsBglG37W__EUNHBOdK8",
+  authDomain: "our-days-2hj.firebaseapp.com",
+  projectId: "our-days-2hj",
+  storageBucket: "our-days-2hj.firebasestorage.app",
+  messagingSenderId: "569963826301",
+  appId: "1:569963826301:web:b97e1ebbd150d7e5397514",
+  measurementId: "G-8TL9GVD6N8"
+};
