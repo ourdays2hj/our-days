@@ -6,3 +6,32 @@ body{font:14px Galmuri11,monospace;background-color:#8baacb;background-image:rep
 .pixel-picker button img,.pixel-picker button span,.avatar-preview img{background:transparent!important;box-shadow:none!important;border:0!important;}
 
 .workspace>#welcome{width:min(230px,100%)}.workspace>#playlist{width:min(270px,100%)}.workspace>#calendar{width:min(280px,100%)}#welcome .inside{padding:8px!important}#welcome h1{font-size:24px;margin:5px 0!important}#welcome .heart{font-size:23px}#welcome p{margin:5px 0!important}.widget{font-size:11px;padding:8px}.date-panel{padding:5px}.date-panel strong{font-size:14px}.cal-cell{height:24px}.cal-heart{width:23px;height:21px}.key-event{line-height:22px}.pixel-disc{width:65px;height:65px;flex-shrink:0}.disc-row{gap:9px;margin:3px 0 8px}.disc-row .rose{background:#edc7d7;padding:2px 4px}.track-list button{font-size:11px;padding:5px}.player-controls button{padding:3px 6px}.player-controls button:nth-child(3){background:#e9b6cc}.rail:before{content:'♥';color:#bc7596;position:relative;top:-7px}.player-foot{margin-bottom:4px}.player-foot:after{content:'';position:absolute;bottom:4px;left:5px;right:5px;height:4px;background:repeating-conic-gradient(#d89db6 0% 25%,#f5e9df 0% 50%) 0 0/8px 8px}#playlist .widget{padding-bottom:12px}#heartbeat{position:absolute;width:250px;max-width:90%;pointer-events:none;z-index:0}#heartbeat svg{width:100%;display:block} @media(max-width:650px){#heartbeat{position:relative;inset:auto!important;align-self:center;margin:6px auto 20px}.workspace>#welcome,.workspace>#playlist,.workspace>#calendar{width:100%!important}}
+
+/* Responsive desktop layout: only the desktop icon rail loses its scrollbar. */
+@media(min-width:651px){
+ main{padding:12px!important}
+ #icons{width:166px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(48px,auto);align-content:start;gap:5px!important;overflow:visible!important;max-height:none!important;scrollbar-width:none!important}
+ #icons::-webkit-scrollbar{display:none!important}
+ #icons button{font-size:11px;gap:2px;padding:2px!important;min-width:0;line-height:1.15}
+ #icons img{width:clamp(25px,4.5vh,40px)!important;height:clamp(25px,4.5vh,40px)!important}
+ .workspace{inset:90px 18px 58px 196px!important}
+ .workspace>#welcome:not(.maximized){width:var(--left-col,45%)!important;height:var(--welcome-height,29%)!important}
+ .workspace>#playlist:not(.maximized){width:var(--left-col,45%)!important;height:var(--playlist-height,65%)!important}
+ .workspace>#calendar:not(.maximized){width:var(--right-col,50%)!important;height:var(--calendar-height,100%)!important}
+ #welcome .inside{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+ #welcome h1{font-size:clamp(22px,3vw,38px)}
+ #playlist .widget,#calendar .widget{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;font-size:clamp(11px,1.05vw,17px);min-height:0;padding:clamp(8px,1.2vw,20px)}
+ #playlist .pixel-disc{width:clamp(52px,8vh,105px);height:clamp(52px,8vh,105px)}
+ #playlist .track-list button{font-size:inherit;padding:clamp(5px,1vh,12px)}
+ #playlist .player-controls button{padding:clamp(3px,.7vh,9px) clamp(5px,.8vw,15px)}
+ #calendar .calendar-grid{flex:1;min-height:120px;grid-auto-rows:minmax(20px,1fr)}
+ #calendar .cal-cell{height:auto;min-height:20px}
+ #calendar .date-panel strong{font-size:clamp(15px,2vw,28px)}
+ #calendar .key-event{grid-template-columns:65px 1fr auto;line-height:clamp(22px,4vh,36px)}
+ #calendar .legend{margin:3px 0;font-size:inherit}
+ #heartbeat{position:fixed!important;left:12px!important;bottom:64px!important;top:auto!important;width:166px!important;max-width:none!important;z-index:0;pointer-events:none}
+}
+@media(max-width:650px){#icons{scrollbar-width:none!important;overflow:visible!important}#icons::-webkit-scrollbar{display:none!important}#heartbeat{position:relative!important;inset:auto!important;margin:8px auto 20px 0!important;align-self:flex-start}}
+
+/* Anchor decoration to the viewport, immediately above the taskbar. */
+#heartbeat{position:fixed!important;left:8px!important;right:auto!important;top:auto!important;bottom:var(--heartbeat-bottom,48px)!important;margin:0!important;width:166px!important;max-width:40vw!important;pointer-events:none!important;}
