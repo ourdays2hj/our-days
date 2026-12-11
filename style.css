@@ -3,3 +3,176 @@
 
 /* Gallery.exe — scoped retro photo album */
 #gallery .gallery-header{padding:5px 10px 0;flex-shrink:0;color:#30313a}#gallery .gallery-menu{font-size:12px;border-bottom:1px solid #aaa49a;padding:3px 0 6px}#gallery .gallery-brand{display:flex;align-items:center;gap:12px;padding:10px 2px}#gallery .gallery-brand strong{display:block;font-size:19px;font-weight:normal}#gallery .gallery-brand small{display:block;color:#a16b83;margin-top:4px}#gallery .gallery-camera{position:relative;display:inline-block}#gallery .gallery-camera img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}#gallery .gallery-camera i{position:absolute;right:0;bottom:0;color:#c98ca7;font-style:normal}#gallery .gallery-address{background:#f6f2e9;border:2px inset #ddd;padding:5px;font-size:12px}#gallery .gallery-upload{padding:6px 10px;flex-shrink:0}#gallery .gallery-upload textarea{min-height:36px;height:42px}#gallery .gallery-upload input{max-width:100%}#gallery #galleryFeed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;pad
+/* OUR DAYS - GALLERY DESIGN FIX */
+
+.gallery-header {
+  padding: 8px 12px !important;
+}
+
+.gallery-menu {
+  padding: 5px 8px !important;
+  border-bottom: 1px solid #aaa49a;
+  font-size: 13px !important;
+}
+
+.gallery-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px;
+  padding: 12px 8px !important;
+}
+
+.gallery-brand strong {
+  display: block !important;
+  font-size: 20px !important;
+}
+
+.gallery-brand small {
+  display: block !important;
+  margin-top: 5px;
+  color: #ad7892;
+}
+
+.gallery-camera {
+  position: relative;
+  display: inline-flex !important;
+}
+
+.gallery-camera img {
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.gallery-camera i {
+  position: absolute;
+  right: -3px;
+  bottom: 0;
+  color: #c48ca7;
+  font-style: normal;
+}
+
+.gallery-address {
+  background: #f7f4ec;
+  border: 2px inset #ddd;
+  padding: 6px 8px !important;
+  font-size: 13px;
+}
+
+.gallery-upload {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px !important;
+}
+
+.gallery-upload input {
+  max-width: 100%;
+}
+
+.gallery-upload textarea {
+  width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+}
+
+#galleryFeed {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  padding: 12px !important;
+  background: #d7d3ca !important;
+  overflow: auto;
+}
+
+#galleryFeed .post {
+  background: #fffdf5 !important;
+  border: 1px solid #aaa49a !important;
+  padding: 7px !important;
+  box-shadow: 2px 2px #b8b2a7;
+  min-width: 0;
+}
+
+#galleryFeed .gallery-tile {
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 1;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+#galleryFeed .gallery-tile img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  margin: 0 !important;
+}
+
+.gallery-meta {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  padding: 8px 2px 3px;
+  font-size: 12px !important;
+}
+
+.gallery-filename,
+.gallery-who {
+  grid-column: 1 / -1;
+}
+
+.gallery-filename {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.gallery-who b {
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  font-weight: normal;
+}
+
+#galleryFeed .gallery-who img,
+#galleryFeed img.pixel-avatar {
+  display: inline-block !important;
+  width: 18px !important;
+  height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+}
+
+.gallery-count {
+  color: #ad7892;
+}
+
+.gallery-footer {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 4px !important;
+  font-size: 11px !important;
+}
+
+.gallery-footer span {
+  border: 1px inset #ddd;
+  padding: 4px 6px;
+}
+
+.gallery-footer span:nth-child(2) {
+  flex: 1;
+}
+
+.gallery-footer span:last-child {
+  color: #b77f98;
+}
+
+@media (max-width: 650px) {
+  #galleryFeed {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
