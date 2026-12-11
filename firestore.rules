@@ -6,6 +6,17 @@ service cloud.firestore {
  function valid(){let d=request.resource.data;return registered() && d.uid==request.auth.uid && d.nickname is string && d.nickname.size()>0 && d.nickname.size()<=20 && d.avatar is string && d.avatar.size()<=20 && d.createdAt==request.time && d.text is string;}
  function metadata(){let d=request.resource.data;return (!('subtitle' in d) || (d.subtitle is string && d.subtitle.size()<=300)) && (!('tags' in d) || (d.tags is string && d.tags.size()<=500)) && (!('html' in d) || (d.html is string && d.html.size()<=450000)) && (!('series' in d) || (d.series is string && d.series.size()<=200));}
  match /profiles/{uid} {allow read: if signed() && request.auth.uid==uid; allow create,update: if registered() && request.auth.uid==uid && request.resource.data.keys().hasOnly(['nickname','avatar']) && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=20 && request.resource.data.avatar is string && request.resource.data.avatar.size()<=20;}
+ match /inboxes/{recipient}/items/{item} {
+ allow read: if registered() && request.auth.uid==recipient;
+ allow update: if registered() && request.auth.uid==recipient && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read==true;
+ allow create: if registered() && request.auth.uid!=recipient && validNotice(recipient,item);
+ function validNotice(recipient,item){
+ let n=request.resource.data;
+ let post=/databases/$(database)/documents/$(n.kind)/$(n.postId);
+ let reply=/databases/$(database)/documents/$(n.kind)/$(n.postId)/replies/$(item);
+ return n.keys().hasOnly(['sender','nickname','avatar','kind','postId','replyId','createdAt','read']) && n.kind in ['today','talk','gallery','library'] && n.postId is string && n.replyId==item && n.sender==request.auth.uid && n.createdAt==request.time && n.read==false && get(post).data.uid==recipient && !exists(reply) && getAfter(reply).data.uid==request.auth.uid && getAfter(reply).data.createdAt==request.time && getAfter(reply).data.nickname==n.nickname && getAfter(reply).data.avatar==n.avatar;
+ }
+ }
  match /{kind}/{id} {
  allow read: if registered() && kind in ['today','talk','gallery','manual','library'];
  allow create: if valid() && ((kind in ['today','talk','gallery'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image']) && request.resource.data.text.size()<=2000 && request.resource.data.image is string && request.resource.data.image.size()<=240000) || (kind in ['manual','library'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','title','subtitle','tags','html','series']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text.size()<=400000 && metadata()));
