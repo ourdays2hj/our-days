@@ -15,9 +15,9 @@ body{font:14px Galmuri11,monospace;background-color:#8baacb;background-image:rep
  #icons button{font-size:11px;gap:2px;padding:2px!important;min-width:0;line-height:1.15}
  #icons img{width:clamp(25px,4.5vh,40px)!important;height:clamp(25px,4.5vh,40px)!important}
  .workspace{inset:90px 18px 58px 196px!important}
- .workspace>#welcome:not(.maximized){width:var(--left-col,45%)!important;height:var(--welcome-height,29%)!important}
- .workspace>#playlist:not(.maximized){width:var(--left-col,45%)!important;height:var(--playlist-height,65%)!important}
- .workspace>#calendar:not(.maximized){width:var(--right-col,50%)!important;height:var(--calendar-height,100%)!important}
+
+
+
  #welcome .inside{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
  #welcome h1{font-size:clamp(22px,3vw,38px)}
  #playlist .widget,#calendar .widget{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;font-size:clamp(11px,1.05vw,17px);min-height:0;padding:clamp(8px,1.2vw,20px)}
@@ -34,4 +34,19 @@ body{font:14px Galmuri11,monospace;background-color:#8baacb;background-image:rep
 @media(max-width:650px){#icons{scrollbar-width:none!important;overflow:visible!important}#icons::-webkit-scrollbar{display:none!important}#heartbeat{position:relative!important;inset:auto!important;margin:8px auto 20px 0!important;align-self:flex-start}}
 
 /* Anchor decoration to the viewport, immediately above the taskbar. */
-#heartbeat{position:fixed!important;left:8px!important;right:auto!important;top:auto!important;bottom:var(--heartbeat-bottom,48px)!important;margin:0!important;width:166px!important;max-width:40vw!important;pointer-events:none!important;}
+#heartbeat{position:fixed!important;left:auto!important;right:12px!important;top:auto!important;bottom:var(--heartbeat-bottom,48px)!important;margin:0!important;width:166px!important;max-width:40vw!important;pointer-events:none!important;}
+
+@media(min-width:651px){
+.workspace>#welcome:not(.maximized){width:260px;height:180px;}
+.workspace>#playlist:not(.maximized){width:340px;height:320px;}
+.workspace>#calendar:not(.maximized){width:350px;height:380px;}
+.workspace>.window:not(.maximized){resize:both;overflow:auto;min-width:180px;min-height:100px;max-width:100%;}
+#welcome h1{font-size:26px;}
+#playlist .widget,#calendar .widget{font-size:12px;padding:9px;gap:3px;justify-content:initial;}
+#playlist .pixel-disc{width:65px;height:65px;}
+#playlist .track-list button{padding:5px;}
+#playlist .player-controls button{padding:4px 7px;}
+#calendar .date-panel strong{font-size:17px;}
+#calendar .key-event{grid-template-columns:45px 1fr auto;line-height:22px;}
+#calendar .calendar-grid{flex:0 0 auto;grid-auto-rows:25px;}
+}
