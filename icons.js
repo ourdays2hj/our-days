@@ -39,6 +39,6 @@ export function picker(select,host){
     );
   }
   select.addEventListener("change",sync);
-  host.append(grid);
+  const preview=document.createElement("div");preview.className="avatar-preview";host.append(preview,grid);const update=()=>{preview.replaceChildren(avatarNode(select.value),document.createTextNode("Selected icon ♡"))};select.addEventListener("change",update);update();
   sync();
 }
