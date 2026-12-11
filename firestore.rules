@@ -7,6 +7,7 @@ service cloud.firestore {
  function metadata(){let d=request.resource.data;return (!('subtitle' in d) || (d.subtitle is string && d.subtitle.size()<=300)) && (!('tags' in d) || (d.tags is string && d.tags.size()<=500)) && (!('html' in d) || (d.html is string && d.html.size()<=450000)) && (!('series' in d) || (d.series is string && d.series.size()<=200));}
  match /profiles/{uid} {allow read: if signed() && request.auth.uid==uid; allow create,update: if registered() && request.auth.uid==uid && request.resource.data.keys().hasOnly(['nickname','avatar']) && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=20 && request.resource.data.avatar is string && request.resource.data.avatar.size()<=20;}
  match /inboxes/{recipient}/items/{item} {
+ allow delete: if registered() && request.auth.uid==recipient;
  allow read: if registered() && request.auth.uid==recipient;
  allow update: if registered() && request.auth.uid==recipient && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read==true;
  allow create: if registered() && request.auth.uid!=recipient && (('type' in request.resource.data && validLikeNotice(recipient,item)) || (!('type' in request.resource.data) && validNotice(recipient,item)));
