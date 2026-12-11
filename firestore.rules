@@ -9,7 +9,13 @@ service cloud.firestore {
  match /inboxes/{recipient}/items/{item} {
  allow read: if registered() && request.auth.uid==recipient;
  allow update: if registered() && request.auth.uid==recipient && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read==true;
- allow create: if registered() && request.auth.uid!=recipient && validNotice(recipient,item);
+ allow create: if registered() && request.auth.uid!=recipient && (('type' in request.resource.data && validLikeNotice(recipient,item)) || (!('type' in request.resource.data) && validNotice(recipient,item)));
+ function validLikeNotice(recipient,item){
+ let n=request.resource.data;
+ let post=/databases/$(database)/documents/$(n.kind)/$(n.postId);
+ let like=/databases/$(database)/documents/$(n.kind)/$(n.postId)/likes/$(request.auth.uid);
+ return n.keys().hasOnly(['type','sender','nickname','avatar','kind','postId','createdAt','read']) && n.type=='like' && n.kind in ['today','talk','gallery','library'] && n.postId is string && n.sender==request.auth.uid && n.createdAt==request.time && n.read==false && get(post).data.uid==recipient && !exists(like) && getAfter(like).data.uid==request.auth.uid && getAfter(like).data.eventId==item && getAfter(like).data.createdAt==request.time && getAfter(like).data.nickname==n.nickname && getAfter(like).data.avatar==n.avatar;
+ }
  function validNotice(recipient,item){
  let n=request.resource.data;
  let post=/databases/$(database)/documents/$(n.kind)/$(n.postId);
@@ -22,6 +28,11 @@ service cloud.firestore {
  allow create: if valid() && ((kind in ['today','talk','gallery'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image']) && request.resource.data.text.size()<=2000 && request.resource.data.image is string && request.resource.data.image.size()<=240000) || (kind in ['manual','library'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','title','subtitle','tags','html','series']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text.size()<=400000 && metadata()));
  allow update: if registered() && resource.data.uid==request.auth.uid && ((kind in ['today','talk','gallery'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']) && request.resource.data.text is string && request.resource.data.text.size()<=2000) || (kind in ['manual','library'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','text','subtitle','tags','html','series']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text is string && request.resource.data.text.size()<=400000 && metadata()));
  allow delete: if registered() && resource.data.uid==request.auth.uid && kind in ['today','talk','gallery','manual','library'];
+ match /likes/{uid} {
+ allow read: if registered() && kind in ['today','talk','gallery','library'];
+ allow create: if registered() && request.auth.uid==uid && kind in ['today','talk','gallery','library'] && exists(/databases/$(database)/documents/$(kind)/$(id)) && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','eventId']) && request.resource.data.uid==uid && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=20 && request.resource.data.avatar is string && request.resource.data.avatar.size()<=20 && request.resource.data.createdAt==request.time && request.resource.data.eventId is string && request.resource.data.eventId.size()<=100;
+ allow delete: if registered() && request.auth.uid==uid && kind in ['today','talk','gallery','library'];
+ }
  match /replies/{reply} {allow update: if registered() && resource.data.uid==request.auth.uid && kind in ['today','talk','gallery','library'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']) && request.resource.data.text is string && request.resource.data.text.size()<=2000;
  allow delete: if registered() && resource.data.uid==request.auth.uid && kind in ['today','talk','gallery','library'];
  allow read: if registered() && kind in ['today','talk','gallery','library']; allow create: if kind in ['today','talk','gallery','library'] && valid() && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text']) && request.resource.data.text.size()<=2000 && exists(/databases/$(database)/documents/$(kind)/$(id));}
