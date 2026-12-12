@@ -185,3 +185,38 @@ img.pixel-avatar, .post img.pixel-avatar, .reply img.pixel-avatar, dialog img.pi
 #galleryFeed .gallery-who img.pixel-avatar {width:18px !important;height:18px !important;max-width:18px !important;max-height:18px !important;}
 
 .talk-photo-picker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}.talk-photo-picker button{display:inline-flex;align-items:center;gap:4px}.talk-photo-picker button img{width:19px;height:19px;object-fit:contain}.talk-photo-preview,.talk-photos{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.talk-photo-preview>div{position:relative}.talk-photo-preview>div>img{width:58px;height:58px;object-fit:cover}.talk-photo-preview>div>button{position:absolute;right:0;top:0;padding:0 4px}.talk-photos button{padding:3px;border:2px outset #fff;background:#f4dce5;max-width:100%}.talk-photos button img{display:block;width:96px;height:76px;object-fit:contain;background:#fff}.talk-photo-viewer{box-sizing:border-box;width:max-content;max-width:92vw;max-height:90dvh;padding:5px;background:#f4dce5;border:3px outset #fff;color:#a04e73}.talk-photo-viewer h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 5px;background:#e8c3d5;padding:5px;font-size:14px}.talk-photo-viewer>img{display:block;max-width:85vw;max-height:75dvh;object-fit:contain}.talk-photo-viewer::backdrop{background:#0005}
+
+/* Compact Talk photo controls: override desktop and inline image defaults. */
+#talk form[data-post="talk"] > .talk-photo-picker {display:contents!important;}
+#talk form[data-post="talk"] > button, #talk form[data-post="talk"] .talk-photo-picker > button {vertical-align:middle;margin:5px 4px 0 0!important;}
+.talk-photo-picker > button {display:inline-flex!important;align-items:center!important;justify-content:center;gap:4px!important;width:auto!important;height:auto!important;min-height:26px;padding:3px 6px!important;}
+.talk-photo-picker > button > img {display:block!important;width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;margin:0!important;object-fit:contain!important;}
+.talk-photo-preview,.talk-photos {display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:5px!important;margin:5px 0!important;}
+.talk-photo-preview:empty {display:none!important;}
+.talk-photo-preview > div {position:relative!important;flex:0 0 60px;width:60px!important;height:60px!important;}
+.talk-photo-preview > div > img {display:block!important;width:60px!important;height:60px!important;max-width:60px!important;max-height:60px!important;margin:0!important;object-fit:contain!important;}
+.talk-photo-preview > div > button {position:absolute!important;top:0;right:0;margin:0!important;padding:0 4px!important;min-width:0!important;}
+.talk-photos > button {display:inline-flex!important;flex:0 0 auto!important;width:auto!important;height:auto!important;max-width:106px!important;padding:2px!important;margin:0!important;}
+.talk-photos > button > img {display:block!important;width:96px!important;height:76px!important;max-width:96px!important;max-height:76px!important;object-fit:contain!important;margin:0!important;}
+.talk-photo-viewer > img {width:auto!important;height:auto!important;max-width:85vw!important;max-height:75dvh!important;object-fit:contain!important;}
+
+/* Resizable photo viewer: fit the entire image to the available content area. */
+dialog.talk-photo-viewer[open] {
+ display:flex!important; flex-direction:column; box-sizing:border-box;
+ width:min(640px,92vw); height:min(520px,86dvh);
+ min-width:min(220px,92vw); min-height:min(160px,86dvh);
+ max-width:92vw!important; max-height:90dvh!important;
+ resize:both; overflow:hidden; padding:5px 8px 12px 5px;
+}
+/* Width must remain overridable by the browser's native resize handle. */
+dialog.talk-photo-viewer[open] {width:min(640px,92vw);}
+dialog.talk-photo-viewer[open] > h2 {flex:0 0 auto;}
+dialog.talk-photo-viewer[open] > img {
+ display:block!important; flex:1 1 0; min-width:0; min-height:0;
+ width:100%!important; height:0!important; max-width:100%!important;
+ max-height:none!important; object-fit:contain!important; object-position:center;
+ margin:0!important;
+}
+@media (max-width:650px) {
+ dialog.talk-photo-viewer[open] {width:92vw; height: min(72dvh,520px); resize:none;}
+}
