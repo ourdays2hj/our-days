@@ -1,3 +1,16 @@
+
+// Private account preferences, separate from public profile data.
+async function initAccountSettings(db,user){
+ const ref=doc(db,'userSettings',user.uid), wall=$('wall'), neon=$('settingsNeon'), pets=$('petsEnabled');
+ const defaults={wall:'#8baacb',neon:true,pets:true};
+ let applying=false, loaded=false, timer, pending=Promise.resolve();
+ function apply(d){applying=true;const color=/^#[0-9a-f]{6}$/i.test(d.wall)?d.wall:defaults.wall;
+ window.dispatchEvent(new CustomEvent('ourdays-apply-wall',{detail:color}));wall.dispatchEvent(new Event('change'));
+ neon.checked=d.neon!==false;neon.dispatchEvent(new Event('change'));pets.checked=d.pets!==false;pets.dispatchEvent(new Event('change'));applying=false;}
+ function save(){if(applying||!loaded)return;clearTimeout(timer);const d={wall:wall.value,neon:neon.checked,pets:pets.checked};timer=setTimeout(()=>{pending=pending.catch(()=>{}).then(()=>setDoc(ref,d)).catch(e=>{console.error('Settings save failed',e);alert('개인 설정을 저장하지 못했어요. Firebase 규칙과 연결 상태를 확인해 주세요.');});},180);}
+ try{const snap=await getDoc(ref);apply(snap.exists()?snap.data():defaults);loaded=true;if(!snap.exists())await setDoc(ref,defaults);}catch(e){console.error('Settings load failed',e);apply(defaults);alert('개인 설정을 불러오지 못했어요. Firebase 규칙과 연결 상태를 확인해 주세요.');}
+ for(const control of [wall,neon,pets])control.addEventListener('change',save);
+}
 import {specialDays} from './special-days.js?v=pixel-marks-6';
 import {requireAccount,changePassword,logout} from './auth.js?v=profile-order-1';
 import {picker,avatarNode} from './icons.js?v=profile-order-1';
@@ -40,7 +53,7 @@ const engagementWatch=new Map();
 function watchEngagement(node,stop){engagementWatch.set(node,stop)}
 new MutationObserver(()=>{for(const [node,stop] of engagementWatch)if(!node.isConnected){stop();engagementWatch.delete(node)}}).observe(document.body,{childList:true,subtree:true});
 
-try{if(firebaseConfig.apiKey==='PASTE_API_KEY')throw Error('firebase-config.js 설정 필요');const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);user=await requireAccount(auth,db);window.dispatchEvent(new Event("ourdays-account-ready"));const p=await getDoc(doc(db,'profiles',user.uid));if(p.exists()){profile=p.data();$('nick').value=profile.nickname;$('avatar').value=profile.avatar}picker($('avatar'),$('pixelHost'));if(profile){$('avatar').value=profile.avatar;$('avatar').dispatchEvent(new Event('change'));}$('passwordChange').onclick=()=>changePassword(auth);$('logout').onclick=()=>logout(auth);$('startLogout').onclick=()=>logout(auth);$('status').textContent='Connected ♡';startNotifications();startRequests();specialDays({db,user,profile,ready,base,collection,onSnapshot,addDoc,doc,updateDoc,deleteDoc,avatarNode});for(const kind of ['today','talk','gallery','manual','library'])onSnapshot(query(collection(db,kind),orderBy('createdAt','desc'),limit(100)),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()}));if(kind==='talk'||kind==='manual'){cache[kind]=a;archive()}if(kind==='manual')return;if(kind==='gallery')$('galleryTotal').textContent=a.length+' object(s)';$(kind+'Feed').replaceChildren(...a.map(x=>renderPost(kind,x)))},e=>$('status').textContent=e.message)}catch(e){$('status').textContent=e.message}
+try{if(firebaseConfig.apiKey==='PASTE_API_KEY')throw Error('firebase-config.js 설정 필요');const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);user=await requireAccount(auth,db);await initAccountSettings(db,user);window.dispatchEvent(new Event("ourdays-account-ready"));const p=await getDoc(doc(db,'profiles',user.uid));if(p.exists()){profile=p.data();$('nick').value=profile.nickname;$('avatar').value=profile.avatar}picker($('avatar'),$('pixelHost'));if(profile){$('avatar').value=profile.avatar;$('avatar').dispatchEvent(new Event('change'));}$('passwordChange').onclick=()=>changePassword(auth);$('logout').onclick=()=>logout(auth);$('startLogout').onclick=()=>logout(auth);$('status').textContent='Connected ♡';startNotifications();startRequests();specialDays({db,user,profile,ready,base,collection,onSnapshot,addDoc,doc,updateDoc,deleteDoc,avatarNode});for(const kind of ['today','talk','gallery','manual','library'])onSnapshot(query(collection(db,kind),orderBy('createdAt','desc'),limit(100)),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()}));if(kind==='talk'||kind==='manual'){cache[kind]=a;archive()}if(kind==='manual')return;if(kind==='gallery')$('galleryTotal').textContent=a.length+' object(s)';$(kind+'Feed').replaceChildren(...a.map(x=>renderPost(kind,x)))},e=>$('status').textContent=e.message)}catch(e){$('status').textContent=e.message}
 
 if(new URLSearchParams(location.search).get('open')==='library'){[...$('icons').querySelectorAll('button')].find(b=>b.querySelector('span')?.textContent==='Library')?.click();}
 
