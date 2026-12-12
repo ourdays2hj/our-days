@@ -30,3 +30,15 @@ form.social-composer[data-post] .talk-photo-preview:empty{display:none!important
 .social-post .talk-replies>.talk-photo-picker{min-width:0}
 .social-post .talk-replies>button{justify-self:end}
 .social-post .talk-photo-preview{max-width:100%;flex-wrap:wrap}
+
+/* Mobile social cards: override legacy community grid alignment. */
+@media(max-width:650px){
+#todayFeed>.social-post,#talkFeed>.social-post{align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:8px!important;padding:10px!important}
+#todayFeed>.social-post>.social-head,#talkFeed>.social-post>.social-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;width:100%;text-align:left!important}
+#todayFeed .social-meta,#talkFeed .social-meta{align-items:flex-start!important;text-align:left!important}
+#todayFeed>.social-post>p,#talkFeed>.social-post>p{align-self:stretch!important;text-align:left!important;width:100%;box-sizing:border-box}
+#todayFeed .social-post .talk-photos,#talkFeed .social-post .talk-photos{align-self:stretch!important;justify-content:flex-start!important;text-align:left!important;margin-left:0!important;margin-right:0!important}
+#todayFeed .social-post .talk-photos img,#talkFeed .social-post .talk-photos img{margin-left:0!important;margin-right:0!important}
+#todayFeed>.social-post>.talk-actions,#talkFeed>.social-post>.talk-actions{align-self:stretch!important;justify-content:flex-start!important;text-align:left!important}
+#todayFeed .social-post .talk-replies,#talkFeed .social-post .talk-replies,#todayFeed .social-post .reply,#talkFeed .social-post .reply{text-align:left!important;justify-items:stretch;align-self:stretch!important}
+}
