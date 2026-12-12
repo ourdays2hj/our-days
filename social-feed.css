@@ -42,3 +42,7 @@ form.social-composer[data-post] .talk-photo-preview:empty{display:none!important
 #todayFeed>.social-post>.talk-actions,#talkFeed>.social-post>.talk-actions{align-self:stretch!important;justify-content:flex-start!important;text-align:left!important}
 #todayFeed .social-post .talk-replies,#talkFeed .social-post .talk-replies,#todayFeed .social-post .reply,#talkFeed .social-post .reply{text-align:left!important;justify-items:stretch;align-self:stretch!important}
 }
+
+#archiveFeed .archive-like-card{display:flex;flex-direction:column;min-width:0;align-items:stretch;}
+#archiveFeed .archive-like-card .log-card{width:100%;flex:1;}
+#archiveFeed .archive-like-card>div{justify-content:center;margin:3px 0 8px!important;}
