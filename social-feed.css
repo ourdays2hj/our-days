@@ -19,3 +19,14 @@ form.social-composer[data-post]>.social-composer-profile{grid-row:1!important;gr
 #today form.social-composer[data-post]>.talk-photo-picker>button,#talk form.social-composer[data-post]>.talk-photo-picker>button{grid-row:3!important;grid-column:1!important;justify-self:start!important;position:static!important;width:auto!important;min-width:32px!important}
 #today form.social-composer[data-post] .talk-photo-preview,#talk form.social-composer[data-post] .talk-photo-preview{grid-row:4!important;grid-column:1/-1!important;margin:0!important}
 form.social-composer[data-post] .talk-photo-preview:empty{display:none!important}
+
+/* Keep reply controls together and owner menus visible. */
+#today .social-post .social-menu,#talk .social-post .social-menu{display:block!important;overflow:visible!important}
+.social-menu summary{min-width:28px;min-height:24px;text-align:center;list-style:none!important}
+.social-menu[open]{z-index:10}
+.social-post .talk-replies{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.social-post .talk-replies:empty{display:none}
+.social-post .talk-replies>div:first-child,.social-post .talk-replies>textarea{grid-column:1/-1}
+.social-post .talk-replies>.talk-photo-picker{min-width:0}
+.social-post .talk-replies>button{justify-self:end}
+.social-post .talk-photo-preview{max-width:100%;flex-wrap:wrap}
