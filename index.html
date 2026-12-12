@@ -51,7 +51,11 @@ dialog{max-width:calc(100vw - 12px)!important;max-height:90dvh!important;overflo
 #readerBody.log-chat[data-log-font="myeongjo"]{font-family:"Nanum Myeongjo",serif}
 #readerBody.log-chat[data-log-font="pretendard"]{font-family:Pretendard,sans-serif}
 #readerBody.log-chat[data-log-font] .log-message,#readerBody.log-chat[data-log-font] .log-bubble,#readerBody.log-chat[data-log-font] .log-message small{font-family:inherit}
-.log-tabs{flex-wrap:wrap}.log-font-select{width:auto;max-width:100%;font:inherit}
+ .log-tabs{flex-wrap:wrap;align-items:center}
+.log-tabs select.log-font-select{appearance:none;-webkit-appearance:none;-moz-appearance:none;box-sizing:border-box;width:auto;max-width:100%;min-width:0;font:inherit;color:#252733;background:#e1ddd1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='%23252733' d='M0 0h10L5 7z'/%3E%3C/svg%3E") no-repeat right 8px center;border:2px outset #f5f2e9;border-radius:0;padding:6px 24px 6px 7px;box-shadow:none;cursor:pointer;line-height:normal}
+.log-tabs select.log-font-select:focus-visible{outline:1px dotted #303b76;outline-offset:-4px}
+@media(max-width:600px){.log-tabs{gap:4px}.log-tabs select.log-font-select{font-size:inherit;padding:5px 20px 5px 5px;background-position:right 5px center}.log-tabs button{padding-inline:5px}}
+
 </style><script type="module" src="app.js?v=archive-font-1"></script><script>(()=>{
 const windows=[...document.querySelectorAll('.workspace > .window')],bar=document.querySelector('.taskbar'),space=document.querySelector('.workspace');let z=10,active=null,serial=0;const tasks=new Map();const labels={welcome:'Welcome',today:'Today',talk:'2HJ Talk',archive:'Archive',library:'Library',gallery:'Gallery',profile:'My Profile',settings:'Settings',playlist:'Playlist',calendar:'Calendar',requests:'Music Request',paint:'Paint.exe',birthday:'Birthday.exe'};
 function focus(w){active=w;w.style.zIndex=++z;w.style.setProperty("--mz",z);for(const [a,b] of tasks)b.classList.toggle('active',a===w&&!w.hidden)}
