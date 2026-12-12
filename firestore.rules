@@ -6,8 +6,8 @@ service cloud.firestore {
  function valid(){let d=request.resource.data;return registered() && d.uid==request.auth.uid && d.nickname is string && d.nickname.size()>0 && d.nickname.size()<=20 && d.avatar is string && d.avatar.size()<=20 && d.createdAt==request.time && d.text is string;}
  function talkPhoto(v){return v is string && v.size()<=180000 && v.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+');}
  function talkImages(d){let a=d.get('images',[]);return a is list && a.size()<=3 && (a.size()<1 || talkPhoto(a[0])) && (a.size()<2 || talkPhoto(a[1])) && (a.size()<3 || talkPhoto(a[2]));}
+ function logMetadata(){let d=request.resource.data;return (!('logColor' in d) || d.logColor in ['#F4DCE5','#DCE8F5','#F7EDCC','#DCEBDD','#E8DFF3','#F5E0D2']) && (!('logDate' in d) || (d.logDate is string && d.logDate.size()<=10)) && (!('people' in d) || (d.people is list && d.people.size()==2)) && (!('messages' in d) || (d.messages is list && d.messages.size()<=2000));}
  function metadata(){let d=request.resource.data;return (!('subtitle' in d) || (d.subtitle is string && d.subtitle.size()<=300)) && (!('tags' in d) || (d.tags is string && d.tags.size()<=500)) && (!('html' in d) || (d.html is string && d.html.size()<=450000)) && (!('series' in d) || (d.series is string && d.series.size()<=200));}
- match /userSettings/{uid} {allow read: if registered() && request.auth.uid==uid; allow create,update: if registered() && request.auth.uid==uid && request.resource.data.keys().hasOnly(['wall','neon','pets']) && request.resource.data.wall is string && request.resource.data.wall.matches('#[0-9a-fA-F]{6}') && request.resource.data.neon is bool && request.resource.data.pets is bool;}
  match /profiles/{uid} {allow read: if registered(); allow create,update: if registered() && request.auth.uid==uid && request.resource.data.keys().hasOnly(['nickname','avatar']) && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=20 && request.resource.data.avatar is string && request.resource.data.avatar.size()<=20;}
  match /inboxes/{recipient}/items/{item} {
  allow delete: if registered() && request.auth.uid==recipient;
@@ -27,19 +27,104 @@ service cloud.firestore {
  return n.keys().hasOnly(['sender','nickname','avatar','kind','postId','replyId','createdAt','read']) && n.kind in ['today','talk','gallery','library'] && n.postId is string && n.replyId==item && n.sender==request.auth.uid && n.createdAt==request.time && n.read==false && get(post).data.uid==recipient && !exists(reply) && getAfter(reply).data.uid==request.auth.uid && getAfter(reply).data.createdAt==request.time && getAfter(reply).data.nickname==n.nickname && getAfter(reply).data.avatar==n.avatar;
  }
  }
- match /manual/{id} {
- function editors(d){return d.get('editorUids',[]) is list && d.get('editorUids',[]).size()<=1 && (d.get('editorUids',[]).size()==0 || (d.editorUids[0] is string && d.editorUids[0]!=d.uid && exists(/databases/$(database)/documents/profiles/$(d.editorUids[0]))));}
- function logData(d){return d.title is string && d.title.size()<=150 && d.text is string && d.text.size()<=400000 && d.logDate is string && d.logColor is string && d.people is list && d.people.size()==2 && d.messages is list;}
- allow create: if valid() && logData(request.resource.data) && editors(request.resource.data) && request.resource.data.revision==0 && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','title','text','logDate','logColor','people','messages','editorUids','revision']);
- allow update: if registered() && resource.data.uid==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editorUids']) && editors(request.resource.data);
- allow update: if registered() && (resource.data.uid==request.auth.uid || request.auth.uid in resource.data.get('editorUids',[])) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','text','logDate','logColor','people','messages','revision','editedAt','editedBy','editedByName']) && logData(request.resource.data) && request.resource.data.revision==resource.data.get('revision',0)+1 && request.resource.data.editedAt==request.time && request.resource.data.editedBy==request.auth.uid && request.resource.data.editedByName==get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname;
- allow update: if registered() && resource.data.uid==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logColor']) && request.resource.data.logColor is string;
+ match /specialDays/{id} {
+  function fields(d){
+   return d.title is string
+    && d.title.size()>0
+    && d.title.size()<=80
+    && d.date is string
+    && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+    && d.repeat is bool
+    && d.memo is string
+    && d.memo.size()<=500
+    && d.mark in ['heart','star','circle','diamond','flower','sparkle'];
+  }
+
+  allow read: if registered();
+
+  allow create: if registered()
+   && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','title','date','repeat','memo','mark'])
+   && request.resource.data.uid==request.auth.uid
+   && request.resource.data.createdAt==request.time
+   && request.resource.data.nickname==get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname
+   && request.resource.data.avatar==get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.avatar
+   && fields(request.resource.data);
+
+  allow update: if registered()
+   && resource.data.uid==request.auth.uid
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','date','repeat','memo','mark'])
+   && fields(request.resource.data);
+
+  allow delete: if registered()
+   && resource.data.uid==request.auth.uid;
+ }
+ match /songRequests/{id} {
+ allow read: if registered();
+ allow create: if registered() && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','song','artist']) && request.resource.data.uid==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=20 && request.resource.data.avatar is string && request.resource.data.avatar.size()<=20 && validSong();
+ allow update: if registered() && resource.data.uid==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['song','artist']) && validSong();
+ allow delete: if registered() && resource.data.uid==request.auth.uid;
+ function validSong(){let d=request.resource.data;return d.song is string && d.song.size()>0 && d.song.size()<=150 && d.artist is string && d.artist.size()>0 && d.artist.size()<=150;}
+ }
+match /manual/{id} {
+  function editors(d) {
+   return d.get('editorUids', []) is list
+    && d.get('editorUids', []).size() <= 1
+    && (d.get('editorUids', []).size() == 0
+     || (d.editorUids[0] is string
+      && d.editorUids[0] != d.uid
+      && exists(/databases/$(database)/documents/profiles/$(d.editorUids[0]))));
+  }
+
+  function logData(d) {
+   return d.title is string
+    && d.title.size() <= 150
+    && d.text is string
+    && d.text.size() <= 400000
+    && d.logDate is string
+    && d.logColor is string
+    && d.people is list
+    && d.people.size() == 2
+    && d.messages is list
+    && logMetadata();
+  }
+
+  allow create: if valid()
+   && logData(request.resource.data)
+   && editors(request.resource.data)
+   && request.resource.data.revision == 0
+   && request.resource.data.keys().hasOnly([
+    'uid','nickname','avatar','createdAt',
+    'title','text','logDate','logColor',
+    'people','messages','editorUids','revision'
+   ]);
+
+  allow update: if registered()
+   && resource.data.uid == request.auth.uid
+   && request.resource.data.diff(resource.data)
+    .affectedKeys().hasOnly(['editorUids'])
+   && editors(request.resource.data);
+
+  allow update: if registered()
+   && (resource.data.uid == request.auth.uid
+    || request.auth.uid in resource.data.get('editorUids', []))
+   && request.resource.data.diff(resource.data)
+    .affectedKeys().hasOnly([
+     'title','text','logDate','logColor',
+     'people','messages','revision',
+     'editedAt','editedBy','editedByName'
+    ])
+   && logData(request.resource.data)
+   && request.resource.data.revision
+    == resource.data.get('revision', 0) + 1
+   && request.resource.data.editedAt == request.time
+   && request.resource.data.editedBy == request.auth.uid
+   && request.resource.data.editedByName
+    == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname;
  }
  match /{kind}/{id} {
  allow read: if registered() && kind in ['today','talk','gallery','manual','library'];
- allow create: if valid() && ((kind in ['today','talk','gallery'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image','images']) && (kind=='talk' ? talkImages(request.resource.data) : !('images' in request.resource.data)) && request.resource.data.text.size()<=2000 && request.resource.data.image is string && request.resource.data.image.size()<=240000) || (kind in ['manual','library'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','title','subtitle','tags','html','series']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text.size()<=400000 && metadata()));
- allow update: if registered() && resource.data.uid==request.auth.uid && ((kind in ['today','talk','gallery'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']) && request.resource.data.text is string && request.resource.data.text.size()<=2000) || (kind == 'library' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','text','subtitle','tags','html','series']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text is string && request.resource.data.text.size()<=400000 && metadata()));
- allow update: if registered() && kind=='talk' && resource.data.uid==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logColor']) && request.resource.data.logColor is string;
+ allow create: if valid() && ((kind in ['today','talk','gallery'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image','images']) && (kind=='talk' ? talkImages(request.resource.data) : !('images' in request.resource.data)) && request.resource.data.text.size()<=2000 && request.resource.data.image is string && request.resource.data.image.size()<=240000) || (kind in ['manual','library'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','title','subtitle','tags','html','series','logColor','logDate','people','messages']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text.size()<=400000 && metadata() && logMetadata()));
+ allow update: if registered() && resource.data.uid==request.auth.uid && ((kind in ['today','talk','gallery'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','logColor']) && (kind=='talk' || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['logColor'])) && logMetadata() && request.resource.data.text is string && request.resource.data.text.size()<=2000) || (kind in ['manual','library'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','text','subtitle','tags','html','series','logColor','logDate','people','messages']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text is string && request.resource.data.text.size()<=400000 && metadata() && logMetadata()));
  allow delete: if registered() && resource.data.uid==request.auth.uid && kind in ['today','talk','gallery','manual','library'];
  match /likes/{uid} {
  allow read: if registered() && kind in ['today','talk','gallery','library'];
@@ -50,5 +135,20 @@ service cloud.firestore {
  allow delete: if registered() && resource.data.uid==request.auth.uid && kind in ['today','talk','gallery','library'];
  allow read: if registered() && kind in ['today','talk','gallery','library']; allow create: if kind in ['today','talk','gallery','library'] && valid() && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','images']) && (kind=='talk' ? talkImages(request.resource.data) : !('images' in request.resource.data)) && request.resource.data.text.size()<=2000 && exists(/databases/$(database)/documents/$(kind)/$(id));}
  }
+
+  match /userSettings/{uid} {
+    allow read, delete: if registered()
+      && request.auth.uid == uid;
+
+    allow create, update: if registered()
+      && request.auth.uid == uid
+      && request.resource.data.keys().hasOnly(['wall','neon','pets'])
+      && request.resource.data.wall is string
+      && request.resource.data.wall.matches('^#[0-9a-fA-F]{6}$')
+      && request.resource.data.neon is bool
+      && request.resource.data.pets is bool;
+  }
  }
 }
+
+
