@@ -1,4 +1,4 @@
-import {specialDays} from './special-days.js?v=pixel-resize-4';
+import {specialDays} from './special-days.js?v=pixel-marks-5';
 import {requireAccount,changePassword,logout} from './auth.js?v=retro-1';
 import {picker,avatarNode} from './icons.js?v=retro-1';
 import {firebaseConfig} from './firebase-config.js';
