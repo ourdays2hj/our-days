@@ -3,13 +3,16 @@
 async function initAccountSettings(db,user){
  const ref=doc(db,'userSettings',user.uid), wall=$('wall'), neon=$('settingsNeon'), pets=$('petsEnabled');
  const defaults={wall:'#8baacb',neon:true,pets:true};
- let applying=false, loaded=false, timer, pending=Promise.resolve();
- function apply(d){applying=true;const color=/^#[0-9a-f]{6}$/i.test(d.wall)?d.wall:defaults.wall;
- window.dispatchEvent(new CustomEvent('ourdays-apply-wall',{detail:color}));wall.dispatchEvent(new Event('change'));
- neon.checked=d.neon!==false;neon.dispatchEvent(new Event('change'));pets.checked=d.pets!==false;pets.dispatchEvent(new Event('change'));applying=false;}
- function save(){if(applying||!loaded)return;clearTimeout(timer);const d={wall:wall.value,neon:neon.checked,pets:pets.checked};timer=setTimeout(()=>{pending=pending.catch(()=>{}).then(()=>setDoc(ref,d)).catch(e=>{console.error('Settings save failed',e);alert('개인 설정을 저장하지 못했어요. Firebase 규칙과 연결 상태를 확인해 주세요.');});},180);}
- try{const snap=await getDoc(ref);apply(snap.exists()?snap.data():defaults);loaded=true;if(!snap.exists())await setDoc(ref,defaults);}catch(e){console.error('Settings load failed',e);apply(defaults);alert('개인 설정을 불러오지 못했어요. Firebase 규칙과 연결 상태를 확인해 주세요.');}
- for(const control of [wall,neon,pets])control.addEventListener('change',save);
+ let saved=defaults, loaded=false;
+ const button=$('settingsSave');
+ function reset(){window.dispatchEvent(new CustomEvent('ourdays-apply-wall',{detail:saved.wall}));neon.checked=saved.neon;pets.checked=saved.pets;}
+ function apply(d){saved={wall:/^#[0-9a-f]{6}$/i.test(d.wall)?d.wall:defaults.wall,neon:d.neon!==false,pets:d.pets!==false};reset();document.body.style.backgroundColor=saved.wall;document.body.classList.toggle('os-neon-off',!saved.neon);localStorage.setItem('wall',saved.wall);localStorage.setItem('ourdays.neon',saved.neon?'on':'off');window.dispatchEvent(new CustomEvent('ourdays-apply-pets',{detail:saved.pets}));}
+ button.disabled=true;
+ try{const snap=await getDoc(ref);apply(snap.exists()?snap.data():defaults);loaded=true;if(!snap.exists())await setDoc(ref,defaults);}catch(e){console.error('Settings load failed',e);alert('개인 설정을 불러오지 못했어요.');}
+ button.disabled=!loaded;
+ button.onclick=async()=>{if(!loaded||button.disabled)return;const d={wall:wall.value,neon:neon.checked,pets:pets.checked};button.disabled=true;try{await setDoc(ref,d);apply(d);}catch(e){console.error(e);alert('개인 설정을 저장하지 못했어요. 다시 시도해 주세요.');}finally{button.disabled=false;}};
+ $('settingsCancel').onclick=reset;window.addEventListener('ourdays-settings-cancel',reset);
+
 }
 import {specialDays} from './special-days.js?v=pixel-marks-6';
 import {requireAccount,changePassword,logout} from './auth.js?v=profile-order-1';
