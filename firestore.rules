@@ -143,7 +143,7 @@ match /manual/{id} {
     allow create, update: if registered()
       && request.auth.uid == uid
       && request.resource.data.keys().hasOnly(['wall','neon','pets','windowTheme'])
-      && (!('windowTheme' in request.resource.data) || (request.resource.data.windowTheme is string && request.resource.data.windowTheme.matches('^(mix:[0-5]|palette:[0-9a-f]{36}|single:([0-9]|10)|custom:[0-9a]{14})$')))
+      && (!('windowTheme' in request.resource.data) || (request.resource.data.windowTheme is string && request.resource.data.windowTheme.matches('^(mix:[0-5]|palette:[0-9a-f]{36}|single:([0-9]|10)|custom:[0-9a]{14}|rgb:[0-9a-f]{84})$')))
       && request.resource.data.wall is string
       && request.resource.data.wall.matches('^#[0-9a-fA-F]{6}$')
       && request.resource.data.neon is bool
