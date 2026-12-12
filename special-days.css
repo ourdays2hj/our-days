@@ -24,3 +24,12 @@
 #calendar .sd-panel:not([hidden]){display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 #calendar .sd-panel>button{flex:none}
 #calendar .sd-list{flex:1 1 auto;min-height:32px;max-height:125px;overflow-y:auto!important}
+
+/* Calendar theme and usable desktop bounds. */
+.sd-dialog[open]{max-width:var(--sd-max-w,calc(100vw - 10px))!important;max-height:var(--sd-max-h,calc(100dvh - 130px))!important;width:min(380px,var(--sd-max-w,calc(100vw - 10px)));margin:0!important;box-sizing:border-box}
+.sd-dialog h2{background:var(--sd-theme,#9baf8b)!important;color:var(--sd-ink,#29283b)!important;text-shadow:none!important}
+.sd-dialog .sd-controls button{background:color-mix(in srgb,var(--sd-theme,#9baf8b) 35%,#eee8dc)!important;color:#29283b!important}
+.sd-dialog .sd-palette [aria-pressed=true]{outline-color:var(--sd-theme,#9baf8b);background:color-mix(in srgb,var(--sd-theme,#9baf8b) 25%,#fff)!important}
+.sd-dialog .sd-detail{border-color:var(--sd-theme,#9baf8b);background:color-mix(in srgb,var(--sd-theme,#9baf8b) 12%,#fff)}
+.sd-dialog .sd-grip{width:26px;height:26px;clip-path:none;background:linear-gradient(135deg,transparent 65%,#8e8b84 66%,#8e8b84 70%,transparent 71%,transparent 79%,#8e8b84 80%,#8e8b84 84%,transparent 85%);z-index:3}
+@media(max-width:650px){.sd-dialog[open]{width:min(380px,var(--sd-max-w,calc(100vw - 10px)));}.sd-dialog .sd-body{padding:8px}.sd-dialog .sd-grip{width:32px;height:28px}}
