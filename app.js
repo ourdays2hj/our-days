@@ -16,7 +16,7 @@ async function initAccountSettings(db,user){
  pets.addEventListener('change',async()=>{if(!loaded||busy){pets.checked=saved.pets;return}busy=true;disabled();const value=pets.checked;try{await setDoc(ref,{pets:value},{merge:true});saved.pets=value;window.dispatchEvent(new CustomEvent('ourdays-apply-pets',{detail:value}));}catch(e){pets.checked=saved.pets;alert('캐릭터 설정을 저장하지 못했어요.');}finally{busy=false;disabled();}});button.onclick=()=>save('desktop');themeButton.onclick=()=>save('window');$('settingsCancel').onclick=resetDesktop;$('windowThemeCancel').onclick=()=>ui.set(saved.windowTheme);window.addEventListener('ourdays-settings-cancel',reset);
 }
 import {specialDays} from './special-days.js?v=pixel-marks-6';
-import {requireAccount,changePassword,logout} from './auth.js?v=profile-order-1';
+import {requireAccount,changePassword,logout} from './auth.js?v=private-login-1';
 import {picker,avatarNode} from './icons.js?v=profile-order-1';
 import {firebaseConfig} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
