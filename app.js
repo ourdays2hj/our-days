@@ -1,6 +1,6 @@
 
 // Private account preferences, separate from public profile data.
-import {defaultTheme,normalizeTheme,applyTheme,themeUI} from './window-theme.js?v=1';
+import {defaultTheme,normalizeTheme,applyTheme,themeUI} from './window-theme.js?v=2';
 async function initAccountSettings(db,user){
  const ref=doc(db,'userSettings',user.uid),wall=$('wall'),neon=$('settingsNeon'),pets=$('petsEnabled'),ui=themeUI();
  const defaults={wall:'#8baacb',neon:true,pets:true,windowTheme:defaultTheme};
