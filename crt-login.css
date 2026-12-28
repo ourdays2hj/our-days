@@ -25,11 +25,11 @@ html.auth-locked dialog.login-window.crt-login{background:#72bdd9 url("underwate
 @media(max-width:500px){.crt-login .crt-monitor{width:86vw;padding:12px}.crt-login .crt-screen{padding:18px 12px}.crt-deco img{opacity:.55}}
 
 /* Starlight: original reference texture, no synthetic water or floating icons */
-html.auth-locked dialog.login-window.crt-login{background:#82b5d1 url("nero-starlight.webp") center 58% / cover no-repeat!important}.crt-stage:before{content:none!important}.crt-deco{display:none!important}.crt-login .crt-monitor{width:min(485px,82vw)}@media(max-width:500px){.crt-login .crt-monitor{width:86vw}}
+html.auth-locked dialog.login-window.crt-login{background:#82b5d1 url("nero-dream.webp") center 58% / cover no-repeat!important}.crt-stage:before{content:none!important}.crt-deco{display:none!important}.crt-login .crt-monitor{width:min(485px,82vw)}@media(max-width:500px){.crt-login .crt-monitor{width:86vw}}
 
 /* Starlight flow: subtle local refraction, stationary login controls */
 .crt-stage{overflow:hidden}
-.crt-stage:before{content:''!important;position:absolute;inset:-3%;z-index:-1;pointer-events:none;background:url("nero-starlight.webp") center 58% / cover no-repeat;filter:url(#nero-water-flow);animation:neroDrift 26s ease-in-out infinite alternate;}
+.crt-stage:before{content:''!important;position:absolute;inset:-3%;z-index:-1;pointer-events:none;background:url("nero-dream.webp") center 58% / cover no-repeat;filter:url(#nero-water-flow);animation:neroDrift 26s ease-in-out infinite alternate;}
 .crt-stage:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 24% 72%,#e6faff22,transparent 40%),radial-gradient(ellipse at 80% 20%,#fff5ff24,transparent 38%);mix-blend-mode:screen;animation:neroGlow 11s ease-in-out infinite alternate;}
 @keyframes neroDrift{0%{transform:scale(1.015) translate(-.35%,.2%)}100%{transform:scale(1.045) translate(.35%,-.4%)}}
 @keyframes neroGlow{0%{opacity:.25}100%{opacity:.8}}
@@ -44,3 +44,8 @@ html.auth-locked dialog.login-window.crt-login{background:#82b5d1 url("nero-star
 .nero-sparkles i:before{content:'';position:absolute;inset:0;background:currentColor;clip-path:polygon(50% 0,57% 40%,100% 50%,57% 60%,50% 100%,43% 60%,0 50%,43% 40%);}
 @keyframes neroShimmer{0%,100%{opacity:.24;transform:translate(-50%,-50%) scale(.72)}48%{opacity:.95;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:.48;transform:translate(-50%,-50%) scale(.88)}}
 @media(prefers-reduced-motion:reduce){.nero-sparkles i{animation:none;opacity:.65}}
+
+/* Dream water: local refraction without zooming the entire image */
+.crt-stage:before{animation:none!important;inset:-1.5%;filter:url(#nero-water-flow)}
+.crt-stage:after{opacity:.35;animation:neroGlow 17s ease-in-out infinite alternate}
+.crt-login .nero-loading{margin-top:12px;color:#f2faff;font-size:12px;text-align:center;letter-spacing:1px}.nero-loading[hidden]{display:none!important}.nero-loading progress{display:block;width:100%;height:13px;margin-top:7px;appearance:none;border:1px solid #e2f7ff;background:#284e7a;border-radius:0}.nero-loading progress::-webkit-progress-bar{background:#284e7a}.nero-loading progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#c9edff 0 9px,#7ba9d0 9px 11px);transition:width .15s linear}.nero-loading progress::-moz-progress-bar{background:#c9edff}@media(prefers-reduced-motion:reduce){.crt-stage:before{filter:none}.crt-stage:after{animation:none}}
