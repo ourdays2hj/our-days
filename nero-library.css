@@ -140,3 +140,7 @@ html.nd-active body .workspace>#library.window.maximized{
  #library .nw-series-cover{width:24px;height:31px;flex-basis:24px}
  #library .nw-series-label small{font-size:9px;margin-top:2px}
 }
+
+/* Exact 3:4 thumbnail content box; existing covers keep their full original image. */
+#library .nw-series-cover{border:0!important;box-shadow:inset 0 0 0 1px #d9e0e3}
+@media(max-width:650px){#library .nw-series-cover{height:32px!important}}
