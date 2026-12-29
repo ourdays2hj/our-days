@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const preview=!!window.NERO_DESKTOP_PREVIEW;
-function start(uid){
+function start(uid,sync=null){
  if(document.getElementById('nd-desktop'))return;
  const root=document.createElement('div');root.id='nd-desktop';
  const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['archive','보관함'],['note','메모장'],['settings','설정']];
@@ -29,6 +29,90 @@ function start(uid){
  async function store(id,value){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite'),s=tx.objectStore('content');if(value===null)s.delete(uid+':'+id);else s.put(value,uid+':'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
  async function load(id){const db=await database();return new Promise((resolve,reject)=>{const req=db.transaction('content').objectStore('content').get(uid+':'+id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  const urls=new Map();
+ // Cloud synchronization is account-scoped; the original local file is retained on its originating device.
+ const syncRevision=new Map(),pendingWrites=new Map(),remoteSerial=new Map(),migrating=new Set(),localCache=new Map(),cloudCache=new Map();
+ let syncErrorShown=false;
+ const nextRevision=id=>{const n=(syncRevision.get(id)||0)+1;syncRevision.set(id,n);return n};
+ function syncError(){if(!syncErrorShown){syncErrorShown=true;tell('사진 동기화 실패 · Firebase 규칙 또는 인터넷 연결을 확인해 주세요.');setTimeout(()=>syncErrorShown=false,7000)}}
+ async function cloudImage(blob){
+  const u=URL.createObjectURL(blob),im=new Image();
+  try{
+   im.src=u;await im.decode();let scale=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),canvas=document.createElement('canvas');
+   for(let round=0;round<5;round++){
+    canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);
+    for(const quality of [.9,.8,.7,.6,.5]){const data=canvas.toDataURL('image/jpeg',quality);if(data.length<=700000)return data}
+    scale*=.73
+   }
+   throw Error('사진 용량을 줄이지 못했어요.')
+  }finally{URL.revokeObjectURL(u)}
+ }
+ function blobFromCloud(image){
+  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)||image.length>700000)return null;
+  const bytes=atob(image.slice(image.indexOf(',')+1)),out=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);
+  return new Blob([out],{type:'image/jpeg'})
+ }
+ async function writeCloud(id,blob,rev){
+  if(!sync)return;
+  pendingWrites.set(id,rev);
+  try{
+   const image=blob?await cloudImage(blob):'';
+   if(syncRevision.get(id)!==rev)return;
+   // Keep pending payload across reloads, so a failed network write cannot silently discard the local edit.
+   await store('sync-pending-'+id,image).catch(()=>{});
+   if(syncRevision.get(id)!==rev)return;
+   await sync.put(id,image);
+   if(syncRevision.get(id)===rev){cloudCache.set(id,image);await store('sync-image-'+id,image).catch(()=>{});await store('sync-pending-'+id,null).catch(()=>{})}
+  }catch(e){console.error(e);syncError()}finally{if(pendingWrites.get(id)===rev)pendingWrites.delete(id)}
+ }
+ async function localChange(id,blob){
+  const rev=nextRevision(id);if(sync)pendingWrites.set(id,rev);localCache.set(id,blob);display(id,blob);
+  // Local saving and remote saving are independent; cloud upload still works if IndexedDB is blocked.
+  await store('photo-'+id,blob).catch(()=>{if(!sync)tell('이 브라우저에 사진을 저장하지 못했어요.')});
+  if(syncRevision.get(id)!==rev)return;
+  if(sync)writeCloud(id,blob,rev);
+ }
+ async function receiveCloud(id,data){
+  const serial=(remoteSerial.get(id)||0)+1;remoteSerial.set(id,serial);
+  if(pendingWrites.has(id))return;
+  const rev=syncRevision.get(id)||0;
+  const stillCurrent=()=>remoteSerial.get(id)===serial&&(syncRevision.get(id)||0)===rev&&!pendingWrites.has(id);
+  if(data===null){
+   // Only migrate after a server-confirmed missing document. A deleted slot has an empty-image tombstone.
+   const blob=localCache.get(id);if(!blob||migrating.has(id))return;
+   migrating.add(id);
+   try{const image=await cloudImage(blob);if(!stillCurrent())return;
+    cloudCache.set(id,image);const copied=await sync.migrate(id,image);
+    if(copied&&(syncRevision.get(id)||0)===rev){cloudCache.set(id,image);await store('sync-image-'+id,image).catch(()=>{})}
+   }catch(e){console.error(e);syncError()}finally{migrating.delete(id)}
+   return;
+  }
+  const image=data.image;if(typeof image!=='string'||!stillCurrent())return;
+  if(image===cloudCache.get(id)&&(image===''||localCache.get(id)))return;
+  const blob=image===''?null:blobFromCloud(image);if(image!==''&&!blob)return;
+  // A cloud document wins over stale local data, except for an explicitly queued local write.
+  cloudCache.set(id,image);localCache.set(id,blob);display(id,blob);
+  await store('photo-'+id,blob).catch(()=>{});
+  if(stillCurrent())await store('sync-image-'+id,image).catch(()=>{});
+ }
+ async function initializePhoto(id){
+  const rev=syncRevision.get(id)||0;
+  const [blob,known,pending]=await Promise.all(['photo-','sync-image-','sync-pending-'].map(p=>load(p+id).catch(()=>undefined)));
+  if((syncRevision.get(id)||0)===rev){
+   if(typeof known==='string')cloudCache.set(id,known);
+   if(blob instanceof Blob){localCache.set(id,blob);display(id,blob)}
+   if(sync&&typeof pending==='string'){
+    const pRev=nextRevision(id);pendingWrites.set(id,pRev);
+    try{
+     await sync.put(id,pending);
+     if(syncRevision.get(id)===pRev){cloudCache.set(id,pending);await store('sync-image-'+id,pending).catch(()=>{});await store('sync-pending-'+id,null).catch(()=>{})}
+    }catch(e){console.error(e);syncError()}finally{if(pendingWrites.get(id)===pRev)pendingWrites.delete(id)}
+   }
+  }
+  if(sync)sync.listen(id,data=>receiveCloud(id,data).catch(e=>{console.error(e);syncError()}),syncError);
+ }
+
  const manualFrames=new Map();
  function applyManualFrame(id,width,height){
   const w=getWindow(id),area=w.querySelector('.nd-photoarea'),img=area.querySelector('img');
@@ -81,7 +165,7 @@ function start(uid){
   }
  }
  function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.onload=()=>fitPhoto(id);img.src=url;img.hidden=false;if(img.complete&&img.naturalWidth)fitPhoto(id)}else{img.onload=null;img.removeAttribute('src');img.hidden=true;const w=getWindow(id);manualFrames.delete(id);store('frame-'+id,null).catch(()=>{});w.classList.remove('nd-photo-fitted');w.style.removeProperty('--nd-fit-width');w.style.removeProperty('--nd-fit-height')}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
- photos.forEach(enablePhotoResize);photos.forEach(id=>load('photo-'+id).then(blob=>{if(blob instanceof Blob)display(id,blob)}).catch(()=>{}));
+ photos.forEach(enablePhotoResize);photos.forEach(id=>initializePhoto(id).catch(e=>{console.error(e);syncError()}));
  load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
  let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
  function focus(w){w.style.zIndex=++z}
@@ -99,11 +183,11 @@ function start(uid){
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
  if(button.hasAttribute('data-close')){button.closest('.nd-window').hidden=true;return}
  if(button.dataset.pick){selected=button.dataset.pick;input.value='';input.click();return}
- if(button.dataset.remove){const id=button.dataset.remove;if(!urls.has(id))return; if(confirm('이 사진을 삭제할까요?'))store('photo-'+id,null).then(()=>display(id,null)).catch(()=>tell('사진 삭제에 실패했어요.'));return}
+ if(button.dataset.remove){const id=button.dataset.remove;if(!urls.has(id))return; if(confirm('이 사진을 삭제할까요?'))localChange(id,null).catch(()=>tell('사진 삭제에 실패했어요.'));return}
  if(button.dataset.action)action(button.dataset.action);
  });
  input.addEventListener('change',async()=>{const f=input.files?.[0],id=selected;if(!f||!photos.includes(id))return;if(!f.type.startsWith('image/')){tell('이미지 파일을 선택해 주세요.');return}if(f.size>25*1024*1024){tell('25MB 이하 이미지를 선택해 주세요.');return}
- const test=new Image(),url=URL.createObjectURL(f);test.src=url;try{await test.decode();display(id,f);await store('photo-'+id,f)}catch{tell('사진을 열거나 브라우저에 저장하지 못했어요.')}finally{URL.revokeObjectURL(url)}
+ const test=new Image(),url=URL.createObjectURL(f);test.src=url;try{await test.decode();await localChange(id,f)}catch{tell('사진을 열거나 브라우저에 저장하지 못했어요.')}finally{URL.revokeObjectURL(url)}
  });
  windows.forEach(w=>{const h=w.querySelector('.nd-title');if(!h)return;w.addEventListener('pointerdown',()=>focus(w));h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();h.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop;
  const move=e=>{w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,l+e.clientX-x))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,t+e.clientY-y))+'px'};
@@ -117,5 +201,5 @@ function start(uid){
  const c=root.querySelector('.nd-calgrid');'SMTWTFS'.split('').forEach(t=>c.append(Object.assign(document.createElement('span'),{textContent:t})));for(let i=0;i<new Date(y,m,1).getDay();i++)c.append(document.createElement('span'));for(let i=1;i<=new Date(y,m+1,0).getDate();i++)c.append(Object.assign(document.createElement(i===now.getDate()?'b':'span'),{textContent:String(i)}));
  if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'));
 }
-if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid)},{once:true});
+if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid,e.detail.photoSync||null)},{once:true});
 })();

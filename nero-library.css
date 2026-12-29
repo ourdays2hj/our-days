@@ -144,3 +144,52 @@ html.nd-active body .workspace>#library.window.maximized{
 /* Exact 3:4 thumbnail content box; existing covers keep their full original image. */
 #library .nw-series-cover{border:0!important;box-shadow:inset 0 0 0 1px #d9e0e3}
 @media(max-width:650px){#library .nw-series-cover{height:32px!important}}
+
+/* Writing takes the entire viewport when maximized, including the dock region. */
+html.nd-active body>main .workspace>#library.window.maximized,
+#library.nw-preview-window.maximized{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;transform:none!important;border-radius:0!important;resize:none!important;z-index:100000!important;
+}
+#library .nw-replies .reply>button,.nw-comment-edit-dialog button{
+ border:1px solid #dce4e8!important;background:#fff!important;color:#5e7484!important;box-shadow:none!important;
+ border-radius:5px!important;padding:5px 9px!important;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif!important;
+ text-shadow:none!important;min-height:27px!important;margin:3px 5px 0 0!important;cursor:pointer
+}
+#library .nw-replies .reply>button:hover,.nw-comment-edit-dialog button:hover{background:#eaf1f5!important}
+#library .nw-replies .reply>button.nw-comment-delete:hover{color:#a85d6b!important;background:#f8edf0!important}
+#library .nw-reply-toggle:after{content:none!important;display:none!important;font-size:0!important}
+#library .nw-series-sidebar{display:block!important;grid-template-columns:none!important;align-content:initial!important;gap:0!important}
+#library .nw-series-heading{white-space:nowrap}
+#library #nw-series-list .nw-series-item{display:grid!important;grid-template-columns:30px minmax(0,1fr);align-items:center!important;min-width:0!important}
+#library #nw-series-list .nw-series-label{word-break:keep-all;overflow-wrap:break-word;min-width:0}
+#library #nw-series-list .nw-series-label small{white-space:nowrap}
+.nw-comment-edit-dialog{box-sizing:border-box!important;width:min(470px,calc(100vw - 24px))!important;max-height:90dvh!important;padding:0!important;border:1px solid #cbd6dc!important;border-radius:8px!important;background:white!important;color:#34424c!important;box-shadow:0 12px 32px #253e5244!important;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif!important}
+.nw-comment-edit-dialog::backdrop{background:#253c5244}
+.nw-comment-edit-dialog form{padding:15px!important}
+.nw-comment-edit-dialog h2{background:none!important;border:0!important;color:#34424c!important;text-shadow:none!important;font-size:15px!important;margin:0 0 13px!important;padding:0!important}
+.nw-comment-edit-dialog textarea{display:block;width:100%;min-height:120px;border:1px solid #dce4e8!important;border-radius:5px!important;box-shadow:none!important;background:#fafbfc!important;padding:9px!important;color:#34424c!important;font:inherit!important}
+.nw-comment-edit-dialog button[type=submit],.nw-comment-edit-dialog button:first-of-type{background:#406a86!important;border-color:#406a86!important;color:white!important}
+@media(max-width:650px){
+ html.nd-active body>main .workspace>#library.window:not([hidden]),#library.nw-preview-window:not([hidden]){
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;transform:none!important;border:0!important;border-radius:0!important;resize:none!important;z-index:100000!important;
+ }
+ #library.window:not(.nw-preview-window) .window-controls button:nth-child(2),#library #nw-demo-max,#library>.mobile-grip{display:none!important}
+ #library .nw-content{flex-direction:column!important;min-height:0!important}
+ #library .nw-series-sidebar{display:block!important;width:100%!important;flex:0 0 auto!important;max-height:220px!important;min-height:0!important;padding:6px 10px!important;border:0;border-bottom:1px solid #e5e9ed}
+ #library .nw-series-heading{display:flex!important;justify-content:space-between!important;padding:2px 4px 5px!important}
+ #library #nw-series-all{display:block!important;width:100%!important;min-height:28px!important;padding:5px 8px!important;white-space:nowrap!important;text-align:left!important;margin:0 0 4px!important}
+ #library #nw-series-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:3px!important}
+ #library #nw-series-list .nw-series-item{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;min-height:37px!important;height:auto!important;padding:3px 5px!important;gap:5px!important;font-size:11px!important}
+ #library #nw-series-list .nw-series-label{min-width:0;white-space:normal!important;word-break:keep-all!important;overflow-wrap:break-word!important;line-height:1.2!important}
+ #library #nw-series-list .nw-series-label small{white-space:nowrap!important;font-size:9px!important;margin-top:2px!important}
+ #library .nw-top{padding:10px 13px!important}
+ #library .nw-list-tools{padding:9px 13px!important}
+ #library .nw-filter input{width:min(31vw,150px)!important}
+ #library #libraryFeed,#library #nw-reading{padding:0 14px!important}
+ #library .nw-reading-tools{padding:7px 14px!important}
+ #library .nw-story-detail .nw-plain-body{font-size:16px!important}
+}
