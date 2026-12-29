@@ -68,11 +68,95 @@ new MutationObserver(()=>{for(const [node,stop] of engagementWatch)if(!node.isCo
 
 let libraryRows=[],libraryScroll=0;
 let librarySeries=[],selectedSeries=null;
+// The series order is an account preference, separate from shared series and article documents.
+let seriesOrder=[],seriesOrderReady=false,seriesOrderError=false,seriesOrderDraft=[],seriesOrderBusy=false,seriesDragId=null;
+function cleanSeriesOrder(value){
+ if(!Array.isArray(value))return [];
+ return [...new Set(value.filter(id=>typeof id==='string'&&id.length>0&&id.length<=512))].slice(0,200)
+}
+function orderedSeries(rows,order){
+ const rank=new Map(cleanSeriesOrder(order).map((id,i)=>[id,i]));
+ return [...rows].sort((a,b)=>{
+  const ai=rank.get(a.id),bi=rank.get(b.id);
+  if(ai!==undefined||bi!==undefined)return (ai??Number.MAX_SAFE_INTEGER)-(bi??Number.MAX_SAFE_INTEGER);
+  return String(a.title||'').localeCompare(String(b.title||''),'ko')
+ })
+}
+function moveSeriesId(ids,id,index){
+ const from=ids.indexOf(id);if(from<0)return [...ids];
+ const to=Math.max(0,Math.min(ids.length-1,index));
+ const next=[...ids];next.splice(from,1);next.splice(to,0,id);return next
+}
+function seriesOrderControls(){
+ const button=$('nw-order-open');button.disabled=!seriesOrderReady||seriesOrderBusy||allSeries().length<2;
+ button.title=seriesOrderError?'Firebase 규칙을 게시한 뒤 다시 접속해 주세요.':'시리즈 순서 수정';
+ if(seriesOrderError)$('nw-series-order-note').textContent='순서 설정 연결 실패 · Firebase 규칙 확인';
+ else $('nw-series-order-note').textContent='';
+}
+function startSeriesOrder(){
+ const ref=doc(db,'libraryOrder',user.uid);
+ onSnapshot(ref,{includeMetadataChanges:true},s=>{
+  if(s.metadata.hasPendingWrites)return;
+  seriesOrder=cleanSeriesOrder(s.exists()?s.data().order:[]);
+  seriesOrderReady=true;seriesOrderError=false;drawSeriesSidebar();
+ },e=>{console.error('Series order:',e);seriesOrderReady=false;seriesOrderError=true;seriesOrderControls()});
+}
+function orderThumbnail(series){
+ const box=el('span');box.className='nw-order-cover';
+ if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(series.cover||'')){
+  const img=el('img');img.src=series.cover;img.alt='';box.append(img)
+ }else box.textContent='▤';
+ return box
+}
+function renderSeriesOrderDialog(focusId,direction){
+ const host=$('nw-order-list'),entries=new Map(allSeries().map(s=>[s.id,s]));
+ seriesOrderDraft=seriesOrderDraft.filter(id=>entries.has(id));
+ for(const id of entries.keys())if(!seriesOrderDraft.includes(id))seriesOrderDraft.push(id);
+ host.replaceChildren(...seriesOrderDraft.map((id,i)=>{
+  const series=entries.get(id),row=el('div');row.className='nw-order-row';row.dataset.seriesId=id;row.draggable=!seriesOrderBusy;
+  const grip=el('span','⠿');grip.className='nw-order-grip';grip.setAttribute('aria-hidden','true');grip.title='끌어서 위치 변경';
+  const name=el('span',series.title);name.className='nw-order-name';
+  const arrows=el('div');arrows.className='nw-order-arrows';
+  const up=el('button','↑'),down=el('button','↓');up.type=down.type='button';
+  up.setAttribute('aria-label',series.title+' 위로 이동');down.setAttribute('aria-label',series.title+' 아래로 이동');
+  up.dataset.direction='up';down.dataset.direction='down';up.disabled=seriesOrderBusy||i===0;down.disabled=seriesOrderBusy||i===seriesOrderDraft.length-1;
+  const move=(delta,dir)=>{seriesOrderDraft=moveSeriesId(seriesOrderDraft,id,i+delta);renderSeriesOrderDialog(id,dir)};
+  up.onclick=()=>move(-1,'up');down.onclick=()=>move(1,'down');arrows.append(up,down);
+  row.append(grip,orderThumbnail(series),name,arrows);
+  row.addEventListener('dragstart',e=>{if(seriesOrderBusy)return;seriesDragId=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);row.classList.add('dragging')});
+  row.addEventListener('dragover',e=>{if(seriesDragId&&seriesDragId!==id){e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drop-target')}});
+  row.addEventListener('dragleave',()=>row.classList.remove('drop-target'));
+  row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drop-target');if(seriesOrderBusy||!seriesDragId)return;seriesOrderDraft=moveSeriesId(seriesOrderDraft,seriesDragId,i);seriesDragId=null;renderSeriesOrderDialog()});
+  row.addEventListener('dragend',()=>{seriesDragId=null;row.classList.remove('dragging');host.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'))});
+  return row
+ }));
+ $('nw-order-save').disabled=seriesOrderBusy||seriesOrderDraft.length<2;
+ $('nw-order-cancel').disabled=seriesOrderBusy;
+ if(focusId){const row=[...host.children].find(x=>x.dataset.seriesId===focusId);const button=row?.querySelector('[data-direction="'+direction+'"]');if(button&&!button.disabled)button.focus();else row?.querySelector('button:not(:disabled)')?.focus()}
+}
+$('nw-order-open').onclick=()=>{
+ if(!seriesOrderReady||seriesOrderBusy)return;
+ seriesOrderDraft=allSeries().map(s=>s.id);$('nw-order-message').textContent='';renderSeriesOrderDialog();$('nw-order-dialog').showModal();
+};
+$('nw-order-cancel').onclick=()=>{if(!seriesOrderBusy)$('nw-order-dialog').close()};
+$('nw-order-dialog').addEventListener('cancel',e=>{if(seriesOrderBusy)e.preventDefault()});
+$('nw-order-save').onclick=async()=>{
+ if(seriesOrderBusy||!seriesOrderReady)return;
+ const live=allSeries().map(s=>s.id),order=cleanSeriesOrder([...seriesOrderDraft.filter(id=>live.includes(id)),...live]);
+ if(order.length!==live.length){$('nw-order-message').textContent='시리즈가 너무 많아 순서를 저장할 수 없어요.';return}
+ seriesOrderBusy=true;$('nw-order-message').textContent='저장 중…';renderSeriesOrderDialog();seriesOrderControls();
+ try{
+  await setDoc(doc(db,'libraryOrder',user.uid),{order,updatedAt:serverTimestamp()});
+  seriesOrder=order;$('nw-order-dialog').close();drawSeriesSidebar()
+ }catch(e){console.error(e);$('nw-order-message').textContent='저장하지 못했어요. Firebase 규칙과 인터넷 연결을 확인해 주세요.'}
+ finally{seriesOrderBusy=false;renderSeriesOrderDialog();seriesOrderControls()}
+};
+
 function seriesTitle(value){return librarySeries.find(x=>x.id===value)?.title||value||''}
 function allSeries(){
  const map=new Map(librarySeries.map(x=>[x.id,x]));
  for(const x of libraryRows){if(x.series&&!map.has(x.series))map.set(x.series,{id:x.series,title:x.series,cover:''})}
- return [...map.values()].sort((a,b)=>a.title.localeCompare(b.title,'ko'));
+ return orderedSeries([...map.values()],seriesOrder);
 }
 function drawSeriesSidebar(){
  const list=$('nw-series-list'),counts=new Map();for(const x of libraryRows)if(x.series)counts.set(x.series,(counts.get(x.series)||0)+1);
@@ -84,6 +168,7 @@ function drawSeriesSidebar(){
   const label=el('span');label.className='nw-series-label';const name=el('span',x.title);name.className='nw-series-title';label.append(name,el('small',(counts.get(x.id)||0)+'편'));b.append(cover,label);
   b.onclick=()=>chooseSeries(x.id);return b
  }));
+ seriesOrderControls();
 }
 function chooseSeries(value){
  selectedSeries=value;showLibraryList();libraryScroll=0;$('libraryFeed').scrollTop=0;
@@ -93,6 +178,7 @@ function chooseSeries(value){
 $('nw-series-all').onclick=()=>chooseSeries(null);
 window.addEventListener('nero-library-home',()=>chooseSeries(null));
 function startLibrarySeries(){
+ startSeriesOrder();
  onSnapshot(collection(db,'librarySeries'),s=>{librarySeries=s.docs.map(d=>({id:d.id,...d.data()}));$('nw-series-status').textContent='';drawLibrary()},e=>{$('nw-series-status').textContent='시리즈를 불러오지 못했어요. Firebase 규칙을 확인해 주세요.';console.error(e)});
 }
 
