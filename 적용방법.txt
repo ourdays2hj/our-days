@@ -1,0 +1,30 @@
+Our Days · 정리 업데이트
+기준: our-days-main (4)(3).zip + our-days-diary-theme-update.zip + 첨부 Firestore 규칙(081455)
+ 
+1. 기존 GitHub 저장소를 먼저 ZIP으로 백업하세요.
+2. 이 ZIP을 풀고 아래 7개 파일만 기존 저장소의 루트에 덮어쓰기/추가하여 커밋하세요.
+   index.html, app.js, nero-desktop.js, workspace.js, workspace.css, diary.css, firestore.rules
+   기존 이미지, 폰트, firebase-config.js, auth.js, diary.js, library.html, nero-desktop.css 등은 그대로 둡니다.
+3. GitHub에서 DELETE-OLD-FILES.txt에 나열된 파일을 삭제하면 더 이상 사용하지 않는 구형 소스 및 백업 페이지를 물리적으로 제거할 수 있습니다.
+   이 ZIP을 덮어쓰는 것만으로도 앱과 메뉴에서 제거되며, 실제 파일 삭제는 별도 작업입니다.
+   목록 외의 파일은 삭제할 필요가 없습니다. 특히 이미지, 폰트, 기존 게시글 데이터는 삭제하지 마세요.
+4. Firebase Console(현재 프로젝트) > Firestore Database > Rules(규칙)에서 현재 규칙을 먼저 복사해 별도 백업합니다.
+   첨부하신 최신 규칙과 콘솔 규칙이 같은지 확인한 뒤, ZIP 안 firestore.rules의 전체 내용을 붙여넣고 Publish(게시)를 누릅니다.
+   콘솔에 이후 추가한 규칙이 있다면 전체 교체하지 말고 desktopPhotos 경로 블록만 추가하세요.
+   GitHub에 firestore.rules를 올리는 것만으로 Firebase 권한이 적용되지는 않습니다.
+5. GitHub Pages 반영 후 PC와 모바일에서 새로고침합니다. 구형 캐시가 남으면 PC Ctrl+F5.
+   바탕화면 사진을 다른 기기에서 확인하기 전에 기존 사진이 있는 기기에서 로그인 상태로 동기화를 기다리세요.
+   기존 사진이 있는 브라우저의 사이트 데이터(IndexedDB)를 삭제하지 마세요.
+ 
+변경 범위
+- 앱: 글, 다이어리, 참고사진, 메모장. 폴더/사진창, 로그인, 배경, 달력 장식은 유지.
+- 참고사진: 3열 정사각형 썸네일, 본래 비율 상세, 다중 업로드 (최대 12장), 본인 설명 수정/삭제, 기존 gallery 컬렉션 및 댓글/좋아요 호환.
+- PC 창: 작게 열고 확대/복원, 제목 표시줄 드래그로 Dock 영역까지 이동. 모바일 전체 화면 유지.
+- 초기 구형 화면 렌더 제거, 새 바탕화면 생성 전 작업 영역 표시 차단.
+- Firebase: desktopPhotos/{uid}/slots/{slot} 경로 본인 계정만 읽기/생성/수정, 지정된 4개 슬롯, 700000자 JPEG 또는 빈 문자열 삭제 표시, 서버 시간 검증.
+- 기존 시리즈, 다이어리, 다른 데이터의 규칙은 첨부 규칙에서 그대로 보존. 사용하지 않는 앱의 Firestore 데이터 삭제나 마이그레이션은 수행하지 않음.
+- 메모장은 기존 브라우저별 IndexedDB 방식을 유지.
+ 
+검증: HTML 고유 ID 및 참조, 파일 의존성, JS 문법, 앱 진입점, 기존 규칙 보존 비교,
+갤러리 사진 형식/정렬/다중 저장 payload 및 실패 검증(모의 DB) 통과.
+실제 로그인된 Firebase 서버/브라우저 E2E 검증은 수행하지 못했습니다. 배포 후 실제 로그인 계정에서 위 순서대로 확인하세요.

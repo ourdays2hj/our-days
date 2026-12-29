@@ -177,6 +177,21 @@ match /manual/{id} {
  allow read: if registered() && kind in ['today','talk','gallery','library']; allow create: if kind in ['today','talk','gallery','library'] && valid() && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','images']) && (kind in ['talk','today','library'] ? talkImages(request.resource.data) : !('images' in request.resource.data)) && request.resource.data.text.size()<=2000 && exists(/databases/$(database)/documents/$(kind)/$(id));}
  }
 
+ // Account-private desktop photo slots. Empty image is a deletion tombstone.
+ match /desktopPhotos/{uid}/slots/{slot} {
+  function ownSlot() {
+   return registered() && request.auth.uid == uid && slot in ['main','a','b','c'];
+  }
+  allow read: if ownSlot();
+  allow create, update: if ownSlot()
+   && request.resource.data.keys().hasOnly(['image','updatedAt'])
+   && request.resource.data.keys().hasAll(['image','updatedAt'])
+   && request.resource.data.image is string
+   && request.resource.data.image.size() <= 700000
+   && (request.resource.data.image == '' || request.resource.data.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))
+   && request.resource.data.updatedAt == request.time;
+ }
+
   match /userSettings/{uid} {
     allow read, delete: if registered()
       && request.auth.uid == uid;

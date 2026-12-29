@@ -4,21 +4,21 @@ const preview=!!window.NERO_DESKTOP_PREVIEW;
 function start(uid,sync=null){
  if(document.getElementById('nd-desktop'))return;
  const root=document.createElement('div');root.id='nd-desktop';
- const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['archive','보관함'],['note','메모장'],['settings','설정']];
- const allApps=[...folderItems,['talk','Talk'],['profile','프로필'],['calendar','캘린더'],['favorites','즐겨찾기'],['playlist','플레이리스트'],['paint','그림판'],['requests','음악 신청'],['pet','반려동물'],['birthday','기념일'],['welcome','Welcome']];
+ const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['note','메모장']];
+ const allApps=folderItems;
  const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
  root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><button data-action="note">Note</button><span class="nd-status"><span>◒</span><span id="nd-time"></span><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
  '<div class="nd-stage">'+
- '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>Favorites</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="archive">◇ Archive</button><button data-action="apps">••• More</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
+ '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="gallery">▧ Gallery</button><button data-action="note">≡ Memo</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
  photo('main','Photo album','nd-mainphoto',true)+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
  '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
  '<img class="nd-sticker nd-stickerimg" style="left:46%;top:1%;transform:rotate(-10deg)" src="nero-stars.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:16%;top:30%;transform:rotate(-12deg)" src="nero-camera.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:90%;top:86%;transform:rotate(10deg)" src="nero-cat.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:86%;top:1%;width:45px" src="nero-rainbow.png" alt="">'+
  '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
  '<div class="nd-launcher" hidden>'+allApps.map(([id,label])=>'<button data-action="'+id+'">'+label+'</button>').join('')+'</div>'+
  '<nav class="nd-dock" aria-label="앱 독">'+[
- tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('note','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff'),tile('archive','보관함','▥','linear-gradient(#ccb9df,#9987c2)','#fff'),tile('calendar','캘린더',String(new Date().getDate()),'linear-gradient(#eaa2a6 0 28%,#fff 28%)','#535761'),tile('settings','설정','✺','linear-gradient(#e2e5e7,#a2adb4)','#465b66')
+ tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('note','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff')
  ].join('')+'</nav><div class="nd-toast" role="status" hidden></div><input type="file" accept="image/*" hidden>';
  const stage=root.querySelector('.nd-stage'),input=root.querySelector('input[type=file]'),launcher=root.querySelector('.nd-launcher'),note=root.querySelector('textarea');
  document.body.append(root);document.documentElement.classList.add('nd-active');
@@ -182,6 +182,7 @@ function start(uid,sync=null){
  if(id==='reset'){reset();return}
  if(id==='logout'){if(preview){tell('로그인 후 화면 미리보기');return}document.getElementById('logout')?.click();return}
  if(preview){tell((allApps.find(a=>a[0]===id)?.[1]||id)+' · 실제 사이트에서 열리는 앱');return}
+ if(!allApps.some(a=>a[0]===id))return;
  if(id==='library')window.dispatchEvent(new Event('nero-library-home'));window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:id}));
  }
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
