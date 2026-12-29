@@ -1,0 +1,23 @@
+Our Days / Diary update
+기준: our-days-main (3)(3).zip (939b9cef692589dd1b44b450a2897016e47ac278)
+
+1. Firebase Console > Firestore Database > Rules
+   기존 규칙을 백업한 뒤 firestore.rules를 적용하고 게시(Publish)하세요.
+   현재 배포된 규칙이 ZIP 원본과 다르다면 전체 덮어쓰지 말고 새로 추가한
+   match /today/{id} 및 match /diaryCategories/{uid} 블록만 병합하세요.
+2. GitHub 저장소 루트에 app.js, index.html, diary.js, diary.css를 업로드하세요.
+   기존 app.js와 index.html은 교체, diary.js/diary.css는 새 파일입니다.
+   firestore.rules도 저장소의 기존 파일과 교체하거나 병합하세요.
+3. Commit changes 후 GitHub Pages 배포 완료를 기다리고 새로고침하세요.
+   다이어리 열기 → 카테고리 관리 → 새 글 작성 → 저장 → 수정으로 확인하세요.
+
+데이터: 기존 today 문서와 문서 ID, 하트 및 댓글 경로를 그대로 사용합니다.
+기존 글은 제목이 없으면 첫 줄을 목록 제목으로 표시합니다. 원본은 읽기만으로 바뀌지 않습니다.
+카테고리 목록은 계정별로 저장되며, 카테고리 삭제는 게시물을 삭제하지 않습니다.
+편집기에는 여러 페이지, 텍스트/사진/스티커, 배치/회전/크기, 레이어, 펜/형광펜,
+획 단위 지우개, 종이 선택, 실행 취소/다시 실행을 구현했습니다.
+Firestore 단일 문서 한도에 맞춰 편집 데이터 약 800KB / 최대 12페이지로 제한합니다.
+사진은 업로드 과정에서 WebP로 압축됩니다. 기존 사진이 많은 기록은 합산 용량에 제한됩니다.
+실제 Firebase 프로젝트의 규칙 게시 및 배포는 하지 않았습니다.
+검증: JavaScript 문법, 원본 파일 비교, 모의 DOM의 카테고리 추가/글 제목/텍스트/페이지/undo/redo/저장/재편집 흐름 확인.
+실제 브라우저 및 실제 Firebase 연결 검증은 이 환경에서 수행하지 못했습니다.

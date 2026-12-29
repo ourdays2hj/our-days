@@ -121,6 +121,27 @@ match /manual/{id} {
    && request.resource.data.editedByName
     == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname;
  }
+ // Diary entries remain in today; legacy post permissions are unchanged.
+ match /today/{id} {
+  function diaryFields(d) {
+   return d.title is string && d.title.size()>0 && d.title.size()<=150
+    && d.diaryCategory is string && d.diaryCategory.size()<=80
+    && d.diary is string && d.diary.size()<=800000
+    && d.text is string && d.text.size()<=2000;
+  }
+  allow create: if valid() && diaryFields(request.resource.data)
+   && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image','images','title','diaryCategory','diary'])
+   && request.resource.data.image=='' && request.resource.data.images==[];
+  allow update: if registered() && resource.data.uid==request.auth.uid
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','diaryCategory','diary','text'])
+   && diaryFields(request.resource.data);
+ }
+ match /diaryCategories/{uid} {
+  allow read: if registered() && request.auth.uid==uid;
+  allow create,update: if registered() && request.auth.uid==uid
+   && request.resource.data.keys().hasOnly(['data'])
+   && request.resource.data.data is string && request.resource.data.data.size()<=20000;
+ }
  match /{kind}/{id} {
  allow read: if registered() && kind in ['today','talk','gallery','manual','library'];
  allow create: if valid() && ((kind in ['today','talk','gallery'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','image','images']) && (kind in ['talk','today'] ? talkImages(request.resource.data) : !('images' in request.resource.data)) && request.resource.data.text.size()<=2000 && request.resource.data.image is string && request.resource.data.image.size()<=240000) || (kind in ['manual','library'] && request.resource.data.keys().hasOnly(['uid','nickname','avatar','createdAt','text','title','subtitle','tags','html','series','logColor','logDate','people','messages']) && request.resource.data.title is string && request.resource.data.title.size()<=200 && request.resource.data.text.size()<=400000 && metadata() && logMetadata()));
