@@ -1,4 +1,4 @@
-import {mountDiary} from './diary.js?v=1';
+import {mountDiary} from './diary.js?v=2';
 
 // Private account preferences, separate from public profile data.
 import {defaultTheme,normalizeTheme,applyTheme,themeUI} from './window-theme.js?v=pet-1';

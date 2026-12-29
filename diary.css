@@ -124,3 +124,31 @@ html.nd-active body .workspace>#today.d-window>h2,#today.d-window>h2{display:fle
 #today .d-app .d-cat-head .d-cat-desktop{font:650 12px/1.4 Pretendard,system-ui,sans-serif!important;letter-spacing:normal!important;color:#566672!important;text-shadow:none!important;margin:0!important;padding:0!important;}
 #today .d-app .d-cat-head{padding:3px 5px 9px;align-items:center;}
 @media(max-width:650px){#today .d-app .d-cat-head{padding:0;} }
+
+/* Compact action buttons, consistent with the Writing window. */
+#today .d-app .d-top{gap:6px;padding:10px 18px!important}
+#today .d-app .d-top>button{
+ font:500 12px/1.2 Pretendard,system-ui,sans-serif!important;
+ letter-spacing:0!important;min-height:26px!important;height:26px!important;
+ padding:3px 8px!important;border-radius:4px!important;white-space:nowrap!important;
+}
+#today .d-app .d-top>button.d-primary{font-weight:600!important}
+@media(max-width:650px){
+ #today .d-app .d-top{padding:8px 12px!important}
+ #today .d-app .d-top>button{font-size:11px!important;height:26px!important;min-height:26px!important;padding:3px 7px!important}
+}
+/* Actual on-paper text is a plain textarea in edit/select mode only. */
+#today .d-app .d-sheet.editing.select .d-object.d-text-object{touch-action:auto}
+#today .d-app .d-sheet.editing.select textarea.d-inline-text{
+ display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;outline:0!important;
+ box-shadow:none!important;background:transparent!important;resize:none!important;
+ white-space:pre-wrap!important;overflow-wrap:break-word!important;word-break:normal!important;
+ overflow:auto!important;scrollbar-width:none;user-select:text!important;cursor:text!important;
+ text-align:left!important;letter-spacing:0!important;text-indent:0!important;box-sizing:border-box!important;
+}
+#today .d-app .d-sheet.editing.select textarea.d-inline-text::placeholder{color:#9aa3ae!important;opacity:.7}
+#today .d-app .d-sheet.editing.select .d-handle.d-move{
+ left:-12px;top:-12px;background:#fff;color:#418bd0;line-height:20px;font-size:18px;text-align:center;cursor:move;
+}
+@media(max-width:650px){#today .d-app .d-sheet.editing.select .d-handle.d-move{left:-19px;top:-19px;line-height:34px;font-size:25px}}
