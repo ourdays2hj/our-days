@@ -123,3 +123,5 @@ body.nero-editor-page{margin:0;overflow:hidden;background:#75ade2 url("nero-sky.
 #editor-window .nero-preset-label{color:#506d81;font-size:12px;white-space:nowrap;padding:4px 7px;background:#edf2f5;border-radius:4px}
 
 #editor-window #tools #nero-apply{color:#406a86;background:#eaf1f5;border:1px solid #d8e4ec;border-radius:5px;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer;padding:4px 9px}#editor-window #tools #nero-apply:hover{background:#dcebf2;border-color:#b5cbd9}#editor-window #tools #nero-apply:active{background:#c9dfe9}
+
+#editor-window #tools .tool-group:has(#nero-apply){position:sticky;left:0;z-index:5;background:#fcfdfd;flex-shrink:0}#editor-window #tools #nero-apply{background:#416b86;color:#fff;border-color:#416b86;min-height:31px}#editor-window #tools #nero-apply:hover{background:#345b75;color:white}
