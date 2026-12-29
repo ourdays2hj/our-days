@@ -308,3 +308,22 @@ html.nd-active body>main .workspace>#library.window.maximized,
  #library .nw-series-sidebar:not(.nw-series-expanded){padding-top:4px!important;padding-bottom:4px!important}
  #library .nw-series-sidebar:not(.nw-series-expanded) .nw-series-heading{padding-bottom:2px!important}
 }
+
+/* Mobile-only immersive reading. Chrome overlays the scroll surface. */
+@media(max-width:650px){
+ html.nd-active body .workspace>#library.window.nw-mobile-reading{--nw-title-h:35px;--nw-top-h:56px;--nw-tools-h:42px;border-radius:0!important;background:#fff!important}
+ #library.nw-mobile-reading>.nw-content{position:relative;flex:1;min-height:0;overflow:hidden}
+ html.nd-active body .workspace>#library.window.nw-mobile-reading>h2,
+ #library.nw-mobile-reading>.nw-top,
+ #library.nw-mobile-reading .nw-reading-tools{position:absolute!important;left:0!important;right:0!important;z-index:5;box-sizing:border-box;transition:opacity .16s ease,transform .16s ease;overflow:hidden}
+ html.nd-active body .workspace>#library.window.nw-mobile-reading>h2{top:0!important;height:var(--nw-title-h)!important}
+ #library.nw-mobile-reading>.nw-top{top:var(--nw-title-h)!important;height:var(--nw-top-h)!important}
+ #library.nw-mobile-reading .nw-reading-tools{top:calc(var(--nw-title-h) + var(--nw-top-h))!important;height:var(--nw-tools-h)!important;background:#fff!important}
+ #library.nw-mobile-reading.nw-reader-scrolling>h2,#library.nw-mobile-reading.nw-reader-scrolling>.nw-top,#library.nw-mobile-reading.nw-reader-scrolling .nw-reading-tools{opacity:0;transform:translateY(-145px);pointer-events:none;visibility:hidden}
+ #library.nw-mobile-reading #nw-reading{padding:0 16px!important;overflow-anchor:none}
+ #library.nw-mobile-reading #nw-reading .nw-story-detail{padding-top:calc(var(--nw-title-h) + var(--nw-top-h) + var(--nw-tools-h) + 24px)!important}
+ #library.nw-mobile-reading .nw-story-detail>.nw-plain-body.nero-prose{font-size:16px!important;line-height:1.75!important;color:#303236!important}
+ #library.nw-mobile-reading .nw-plain-body.nero-prose>p{min-height:1.75em;margin-bottom:1em!important}
+ #library.nw-mobile-reading .nw-plain-body.nero-prose>p:last-child{margin-bottom:0!important}
+}
+@media(prefers-reduced-motion:reduce){#library.nw-mobile-reading>h2,#library.nw-mobile-reading>.nw-top,#library.nw-mobile-reading .nw-reading-tools{transition:none!important}}
