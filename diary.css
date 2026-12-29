@@ -1,6 +1,34 @@
 /* Diary: the same neutral Nero window palette, with an original scrapbook surface. */
-html.nd-active body>main .workspace>#today.d-window:not([hidden]),#today.d-window:not([hidden]){
- position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;resize:none!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;z-index:100000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;color:#30343a!important;text-shadow:none!important;font:14px/1.5 Pretendard,system-ui,sans-serif!important;
+/* Shared visual theme; desktop geometry follows the maximized state. */
+#today.d-window:not([hidden]){
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ background:#fff!important;color:#30343a!important;text-shadow:none!important;
+ font:14px/1.5 Pretendard,system-ui,sans-serif!important;padding:0!important;
+ box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+}
+@media(min-width:651px){
+ html.nd-active body>main .workspace>#today.d-window:not([hidden]):not(.maximized){
+  position:absolute!important;right:auto!important;bottom:auto!important;
+  width:min(880px,calc(100vw - 32px))!important;height:min(690px,calc(100dvh - 130px))!important;
+  max-width:100%!important;max-height:100%!important;margin:0!important;transform:none!important;
+  border:1px solid #cbd1d3!important;border-radius:8px!important;
+  box-shadow:0 12px 38px #263e5540,0 2px 7px #18304a26!important;
+  z-index:var(--mz,10)!important;resize:none!important;
+ }
+ html.nd-active body>main .workspace>#today.d-window.maximized:not([hidden]){
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;
+  border:0!important;border-radius:0!important;resize:none!important;box-shadow:none!important;
+  z-index:var(--mz,10)!important;
+ }
+}
+@media(max-width:650px){
+ html.nd-active body>main .workspace>#today.d-window:not([hidden]),#today.d-window:not([hidden]){
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;resize:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;z-index:100000!important;
+ }
+ #today.d-window .window-controls button:nth-child(2){display:none!important}
 }
 #today.d-window[hidden]{display:none!important}
 #today.d-window>form,#today.d-window>#todayTabs,#today.d-window>#todayFeed{display:none!important}

@@ -126,3 +126,12 @@ html.nd-active body>main .workspace{
 #nd-desktop .nd-resize-handle:focus-visible{outline:2px solid #7b9db5;outline-offset:-2px}
 #nd-desktop .nd-photofoot{padding-right:19px!important}
 @media(max-width:650px){#nd-desktop .nd-resize-handle{width:21px;height:21px}#nd-desktop .nd-photofoot{padding-right:24px!important}}
+
+/* Desktop app drag surface includes the Dock, without changing mobile geometry. */
+@media(min-width:651px){
+ html.nd-active body>main .workspace{
+  inset:40px 10px 8px!important;height:calc(100dvh - 48px)!important;
+ }
+ /* All legacy workspace app windows use the same focus ordering. */
+ html.nd-active body>main .workspace>.window:not([hidden]){z-index:var(--mz,10)!important}
+}
