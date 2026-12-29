@@ -170,7 +170,13 @@ function drawSeriesSidebar(){
  }));
  seriesOrderControls();
 }
+function setSeriesExpanded(expanded){
+ $('nw-series-toggle').setAttribute('aria-expanded',String(expanded));
+ $('nw-series-sidebar').classList.toggle('nw-series-expanded',expanded);
+}
+$('nw-series-toggle').onclick=()=>setSeriesExpanded($('nw-series-toggle').getAttribute('aria-expanded')!=='true');
 function chooseSeries(value){
+ setSeriesExpanded(false);
  selectedSeries=value;showLibraryList();libraryScroll=0;$('libraryFeed').scrollTop=0;
  const link=document.querySelector('#library .nw-compose');link.href=value===null?'library.html':'library.html?series='+encodeURIComponent(value);
  drawLibrary()
