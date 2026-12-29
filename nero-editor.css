@@ -116,3 +116,8 @@ body.nero-editor-page{margin:0;overflow:hidden;background:#75ade2 url("nero-sky.
 #series-crop-dialog #series-crop-done{background:#406a86;color:white;border-color:#406a86;min-width:64px}
 #series-crop-dialog #series-crop-done:hover{background:#315b76}
 @media(max-width:540px){#series-crop-dialog .cover-crop-body{padding:8px 10px 4px;gap:7px}#series-crop-dialog .cover-crop-controls{gap:6px}#series-crop-dialog button{padding:6px 10px}}
+
+/* Nero: same prose setting as the displayed article. */
+#editor-window article{max-width:770px}
+#editor-window #body,#editor-window #preview{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.86;font-weight:400;letter-spacing:0;word-spacing:0;color:#272a30;font-kerning:normal;font-variant-ligatures:none;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word}
+#editor-window .nero-preset-label{color:#506d81;font-size:12px;white-space:nowrap;padding:4px 7px;background:#edf2f5;border-radius:4px}

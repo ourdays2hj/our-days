@@ -1,0 +1,10 @@
+@font-face{font-family:Pretendard;src:url("nero-pretendard-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+ .nero-prose{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.86;font-weight:400;letter-spacing:0;word-spacing:0;color:#272a30;font-kerning:normal;font-variant-ligatures:none;text-align:left;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;tab-size:4}
+.nero-prose>p,.nero-prose>div{margin:0 0 1.06em;padding:0;min-height:1.86em}
+.nero-prose>p:last-child,.nero-prose>div:last-child{margin-bottom:0}
+.nero-prose img{max-width:100%;height:auto}
+.nero-prose table{max-width:100%;border-collapse:collapse}
+.nero-prose td,.nero-prose th{border:1px solid #d7dfe3;padding:8px}
+.nero-prose blockquote{border-left:3px solid #a1b8c9;margin-left:0;padding-left:18px;color:#626e77}
+.nero-prose pre{white-space:pre-wrap}
+.nero-prose font[size="3"]{font-size:1em}

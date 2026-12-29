@@ -193,3 +193,7 @@ html.nd-active body>main .workspace>#library.window.maximized,
  #library .nw-reading-tools{padding:7px 14px!important}
  #library .nw-story-detail .nw-plain-body{font-size:16px!important}
 }
+
+/* Match the editor's text column and paragraph cadence. */
+#library #nw-reading .nw-story-detail{max-width:700px}
+#library .nw-story-detail>.nw-plain-body.nero-prose{font:400 17px/1.86 Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif!important;letter-spacing:0;word-spacing:0;color:#272a30!important;word-break:normal;overflow-wrap:break-word}
