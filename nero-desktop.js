@@ -1,0 +1,70 @@
+(()=>{
+'use strict';
+const preview=!!window.NERO_DESKTOP_PREVIEW;
+function start(uid){
+ if(document.getElementById('nd-desktop'))return;
+ const root=document.createElement('div');root.id='nd-desktop';
+ const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['archive','보관함'],['note','메모장'],['settings','설정']];
+ const allApps=[...folderItems,['talk','Talk'],['profile','프로필'],['calendar','캘린더'],['favorites','즐겨찾기'],['playlist','플레이리스트'],['paint','그림판'],['requests','음악 신청'],['pet','반려동물'],['birthday','기념일'],['welcome','Welcome']];
+ const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
+ const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
+ const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
+ root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><button data-action="note">Note</button><span class="nd-status"><span>◒</span><span id="nd-time"></span><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
+ '<div class="nd-stage">'+
+ '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>Favorites</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="archive">◇ Archive</button><button data-action="apps">••• More</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
+ photo('main','Photo album','nd-mainphoto',true)+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
+ '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
+ '<img class="nd-sticker nd-stickerimg" style="left:46%;top:1%;transform:rotate(-10deg)" src="nero-stars.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:16%;top:30%;transform:rotate(-12deg)" src="nero-camera.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:90%;top:86%;transform:rotate(10deg)" src="nero-cat.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:86%;top:1%;width:45px" src="nero-rainbow.png" alt="">'+
+ '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
+ '<div class="nd-launcher" hidden>'+allApps.map(([id,label])=>'<button data-action="'+id+'">'+label+'</button>').join('')+'</div>'+
+ '<nav class="nd-dock" aria-label="앱 독">'+[
+ tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('note','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff'),tile('archive','보관함','▥','linear-gradient(#ccb9df,#9987c2)','#fff'),tile('calendar','캘린더',String(new Date().getDate()),'linear-gradient(#eaa2a6 0 28%,#fff 28%)','#535761'),tile('settings','설정','✺','linear-gradient(#e2e5e7,#a2adb4)','#465b66')
+ ].join('')+'</nav><div class="nd-toast" role="status" hidden></div><input type="file" accept="image/*" hidden>';
+ const stage=root.querySelector('.nd-stage'),input=root.querySelector('input[type=file]'),launcher=root.querySelector('.nd-launcher'),note=root.querySelector('textarea');
+ document.body.append(root);document.documentElement.classList.add('nd-active');
+ const windows=[...stage.querySelectorAll('.nd-window')],photos=['main','a','b','c'];let z=25,selected='',toastTimer,dbPromise;
+ const getWindow=id=>windows.find(w=>w.dataset.window===id);
+ const tell=message=>{const t=root.querySelector('.nd-toast');t.textContent=message;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2600)};
+ function database(){return dbPromise||(dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('nero-desktop-private-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('content');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)}))}
+ async function store(id,value){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite'),s=tx.objectStore('content');if(value===null)s.delete(uid+':'+id);else s.put(value,uid+':'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+ async function load(id){const db=await database();return new Promise((resolve,reject)=>{const req=db.transaction('content').objectStore('content').get(uid+':'+id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ const urls=new Map();
+ function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.src=url;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
+ photos.forEach(id=>load('photo-'+id).then(blob=>{if(blob instanceof Blob)display(id,blob)}).catch(()=>{}));
+ load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
+ let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
+ function focus(w){w.style.zIndex=++z}
+ function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;focus(w)}
+ function reset(){windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function action(id){if(id!=='apps')launcher.hidden=true;
+ if(id==='files'||id==='note'){show(id);return}
+ if(id==='photos'){photos.forEach(show);return}
+ if(id==='apps'){launcher.hidden=!launcher.hidden;return}
+ if(id==='reset'){reset();return}
+ if(id==='logout'){if(preview){tell('로그인 후 화면 미리보기');return}document.getElementById('logout')?.click();return}
+ if(preview){tell((allApps.find(a=>a[0]===id)?.[1]||id)+' · 실제 사이트에서 열리는 앱');return}
+ window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:id}));
+ }
+ root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
+ if(button.hasAttribute('data-close')){button.closest('.nd-window').hidden=true;return}
+ if(button.dataset.pick){selected=button.dataset.pick;input.value='';input.click();return}
+ if(button.dataset.remove){const id=button.dataset.remove;if(!urls.has(id))return; if(confirm('이 사진을 삭제할까요?'))store('photo-'+id,null).then(()=>display(id,null)).catch(()=>tell('사진 삭제에 실패했어요.'));return}
+ if(button.dataset.action)action(button.dataset.action);
+ });
+ input.addEventListener('change',async()=>{const f=input.files?.[0],id=selected;if(!f||!photos.includes(id))return;if(!f.type.startsWith('image/')){tell('이미지 파일을 선택해 주세요.');return}if(f.size>25*1024*1024){tell('25MB 이하 이미지를 선택해 주세요.');return}
+ const test=new Image(),url=URL.createObjectURL(f);test.src=url;try{await test.decode();display(id,f);await store('photo-'+id,f)}catch{tell('사진을 열거나 브라우저에 저장하지 못했어요.')}finally{URL.revokeObjectURL(url)}
+ });
+ windows.forEach(w=>{const h=w.querySelector('.nd-title');if(!h)return;w.addEventListener('pointerdown',()=>focus(w));h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();h.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop;
+ const move=e=>{w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,l+e.clientX-x))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,t+e.clientY-y))+'px'};
+ const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)
+ });});
+ window.addEventListener('resize',()=>windows.forEach(w=>{if(w.style.left){w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,w.offsetLeft))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,w.offsetTop))+'px'}}));
+ const colors=['#ffe6a1','#f4bdd7','#b5f4e4','#cdeeff','#ffd3b7'];[[4,7],[17,3],[48,8],[60,4],[75,3],[97,5],[5,32],[94,44],[1,62],[95,75],[38,95],[58,91],[22,92],[70,90]].forEach(([x,y],i)=>{const s=document.createElement('span');s.className='nd-star';s.textContent=i%3?'★':'✦';s.style.cssText='left:'+x+'%;top:'+y+'%;--star:'+colors[i%5]+';--size:'+(13+i%4*4)+'px;--delay:'+(-i*.45)+'s';stage.prepend(s)});
+ function clock(){const d=new Date();root.querySelector('#nd-time').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d)}
+ clock();setInterval(clock,15000);
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth();root.querySelector('#nd-month').textContent=now.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+ const c=root.querySelector('.nd-calgrid');'SMTWTFS'.split('').forEach(t=>c.append(Object.assign(document.createElement('span'),{textContent:t})));for(let i=0;i<new Date(y,m,1).getDay();i++)c.append(document.createElement('span'));for(let i=1;i<=new Date(y,m+1,0).getDate();i++)c.append(Object.assign(document.createElement(i===now.getDate()?'b':'span'),{textContent:String(i)}));
+ if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'));
+}
+if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid)},{once:true});
+})();
