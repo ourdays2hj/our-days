@@ -136,6 +136,26 @@ match /manual/{id} {
    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','diaryCategory','diary','text'])
    && diaryFields(request.resource.data);
  }
+ // Restore library series catalog and per-account order.
+ match /librarySeries/{id} {
+  function seriesFields(d) {
+   return d.title is string && d.title.size()>0 && d.title.size()<=200
+    && d.cover is string && d.cover.size()<=150000
+    && (d.cover=='' || d.cover.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'));
+  }
+  allow read: if registered();
+  allow create: if registered() && request.resource.data.keys().hasOnly(['uid','title','cover','createdAt'])
+   && request.resource.data.uid==request.auth.uid && request.resource.data.createdAt==request.time && seriesFields(request.resource.data);
+  allow update: if registered() && resource.data.uid==request.auth.uid
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','cover']) && seriesFields(request.resource.data);
+ }
+ match /libraryOrder/{uid} {
+  allow read: if registered() && request.auth.uid==uid;
+  allow create,update: if registered() && request.auth.uid==uid
+   && request.resource.data.keys().hasOnly(['order','updatedAt'])
+   && request.resource.data.order is list && request.resource.data.order.size()<=200
+   && request.resource.data.updatedAt==request.time;
+ }
  match /diaryCategories/{uid} {
   allow read: if registered() && request.auth.uid==uid;
   allow create,update: if registered() && request.auth.uid==uid

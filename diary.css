@@ -91,3 +91,8 @@ html.nd-active body .workspace>#today.d-window>h2,#today.d-window>h2{display:fle
 }
 @media(max-width:650px){.d-handle{width:38px;height:38px}.d-handle.resize{right:-19px;bottom:-19px}.d-handle.rotate{top:-48px;left:calc(50% - 19px)}.d-handle.rotate:after{top:36px;left:16px;height:10px}}
 .d-sheet.select .d-stroke polyline{pointer-events:stroke;cursor:pointer}
+
+/* Match the library category heading, overriding global pixel typography. */
+#today .d-app .d-cat-head .d-cat-desktop{font:650 12px/1.4 Pretendard,system-ui,sans-serif!important;letter-spacing:normal!important;color:#566672!important;text-shadow:none!important;margin:0!important;padding:0!important;}
+#today .d-app .d-cat-head{padding:3px 5px 9px;align-items:center;}
+@media(max-width:650px){#today .d-app .d-cat-head{padding:0;} }
