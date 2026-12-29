@@ -81,7 +81,7 @@ function drawSeriesSidebar(){
   const b=el('button');b.type='button';b.className='nw-series-item';b.setAttribute('aria-pressed',String(selectedSeries===x.id));
   const cover=el('span');cover.className='nw-series-cover';
   if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.cover||'')){const img=el('img');img.src=x.cover;img.alt='';cover.append(img)}else cover.textContent='▤';
-  const label=el('span',x.title);label.className='nw-series-label';label.append(el('small',(counts.get(x.id)||0)+'편'));b.append(cover,label);
+  const label=el('span');label.className='nw-series-label';const name=el('span',x.title);name.className='nw-series-title';label.append(name,el('small',(counts.get(x.id)||0)+'편'));b.append(cover,label);
   b.onclick=()=>chooseSeries(x.id);return b
  }));
 }

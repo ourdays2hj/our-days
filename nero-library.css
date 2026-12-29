@@ -197,3 +197,31 @@ html.nd-active body>main .workspace>#library.window.maximized,
 /* Match the editor's text column and paragraph cadence. */
 #library #nw-reading .nw-story-detail{max-width:700px}
 #library .nw-story-detail>.nw-plain-body.nero-prose{font:400 17px/1.86 Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif!important;letter-spacing:0;word-spacing:0;color:#272a30!important;word-break:normal;overflow-wrap:break-word}
+
+/* Align every cover and title using fixed cover columns, never centered text. */
+#library #nw-series-list .nw-series-item{
+ display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;
+ justify-content:start!important;justify-items:start!important;align-items:center!important;
+ gap:8px!important;width:100%!important;min-width:0!important;text-align:left!important;
+}
+#library #nw-series-list .nw-series-item>.nw-series-cover{
+ grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;
+ width:30px!important;height:40px!important;margin:0!important;padding:0!important;
+}
+#library #nw-series-list .nw-series-item>.nw-series-label{
+ grid-column:2!important;grid-row:1!important;display:block!important;justify-self:stretch!important;align-self:center!important;
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;
+}
+#library #nw-series-list .nw-series-label>.nw-series-title{
+ display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+ text-align:left!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#library #nw-series-list .nw-series-label>small{
+ display:block!important;width:100%!important;min-width:0!important;text-align:left!important;white-space:nowrap!important;
+ margin:3px 0 0!important;padding:0!important;
+}
+@media(max-width:650px){
+ #library #nw-series-list .nw-series-item{grid-template-columns:24px minmax(0,1fr)!important;gap:6px!important}
+ #library #nw-series-list .nw-series-item>.nw-series-cover{width:24px!important;height:32px!important}
+ #library #nw-series-list .nw-series-label>small{margin-top:2px!important}
+}
