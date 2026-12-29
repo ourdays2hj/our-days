@@ -92,3 +92,6 @@ html.nd-active .workspace>.window[hidden]{display:none!important}
 #nd-desktop .nd-upload b{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){#nd-desktop .nd-star{animation:none}}
+
+/* Keep the landscape and app controls; hide decorative desktop overlays only. */
+#nd-desktop .nd-sticker,#nd-desktop .nd-star{display:none!important}
