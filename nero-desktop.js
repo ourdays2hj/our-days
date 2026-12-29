@@ -29,13 +29,36 @@ function start(uid){
  async function store(id,value){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite'),s=tx.objectStore('content');if(value===null)s.delete(uid+':'+id);else s.put(value,uid+':'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
  async function load(id){const db=await database();return new Promise((resolve,reject)=>{const req=db.transaction('content').objectStore('content').get(uid+':'+id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  const urls=new Map();
- function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.src=url;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
+ function fitPhoto(id){
+  const w=getWindow(id),img=w.querySelector('img');
+  if(w.hidden||img.hidden||!img.naturalWidth||!img.naturalHeight)return;
+  const area=w.querySelector('.nd-photoarea'),oldLeft=w.offsetLeft,oldTop=w.offsetTop;
+  // Measure the original slot, not the last fitted size, to avoid cumulative shrinking.
+  w.classList.remove('nd-photo-fitted');
+  const baseW=area.clientWidth,baseH=area.clientHeight;
+  const chromeW=w.offsetWidth-baseW,chromeH=w.offsetHeight-baseH;
+  if(baseW<1||baseH<1||stage.clientWidth<1||stage.clientHeight<1)return;
+  const maxW=Math.max(1,Math.min(stage.clientWidth-12-chromeW,id==='main'?stage.clientWidth*.85:baseW*1.15));
+  const maxH=Math.max(1,Math.min(stage.clientHeight-12-chromeH,stage.clientHeight*(id==='main'?.86:.56)));
+  // Preserve roughly the slot's visual area while matching the native image aspect ratio.
+  const scale=Math.min(Math.sqrt(baseW*baseH/(img.naturalWidth*img.naturalHeight)),maxW/img.naturalWidth,maxH/img.naturalHeight);
+  const width=Math.max(56,Math.round(img.naturalWidth*scale)),height=Math.max(1,Math.round(img.naturalHeight*scale));
+  w.style.setProperty('--nd-fit-width',(width+chromeW)+'px');
+  w.style.setProperty('--nd-fit-height',(height+chromeH)+'px');
+  w.classList.add('nd-photo-fitted');
+  // Preserve position unless the newly sized frame would leave the desktop.
+  if(oldLeft+w.offsetWidth>stage.clientWidth||oldTop+w.offsetHeight>stage.clientHeight||oldLeft<0||oldTop<0){
+   w.style.left=Math.max(0,Math.min(oldLeft,stage.clientWidth-w.offsetWidth))+'px';
+   w.style.top=Math.max(0,Math.min(oldTop,stage.clientHeight-w.offsetHeight))+'px';
+  }
+ }
+ function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.onload=()=>fitPhoto(id);img.src=url;img.hidden=false;if(img.complete&&img.naturalWidth)fitPhoto(id)}else{img.onload=null;img.removeAttribute('src');img.hidden=true;const w=getWindow(id);w.classList.remove('nd-photo-fitted');w.style.removeProperty('--nd-fit-width');w.style.removeProperty('--nd-fit-height')}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
  photos.forEach(id=>load('photo-'+id).then(blob=>{if(blob instanceof Blob)display(id,blob)}).catch(()=>{}));
  load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
  let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
  function focus(w){w.style.zIndex=++z}
- function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;focus(w)}
- function reset(){windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);focus(w)}
+ function reset(){windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
  function action(id){if(id!=='apps')launcher.hidden=true;
  if(id==='files'||id==='note'){show(id);return}
  if(id==='photos'){photos.forEach(show);return}
@@ -58,7 +81,7 @@ function start(uid){
  const move=e=>{w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,l+e.clientX-x))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,t+e.clientY-y))+'px'};
  const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)
  });});
- window.addEventListener('resize',()=>windows.forEach(w=>{if(w.style.left){w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,w.offsetLeft))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,w.offsetTop))+'px'}}));
+ window.addEventListener('resize',()=>{photos.forEach(fitPhoto);windows.forEach(w=>{if(!w.hidden&&w.style.left){w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,w.offsetLeft))+'px';w.style.top=Math.max(0,Math.min(stage.clientHeight-w.offsetHeight,w.offsetTop))+'px'}})});
  const colors=['#ffe6a1','#f4bdd7','#b5f4e4','#cdeeff','#ffd3b7'];[[4,7],[17,3],[48,8],[60,4],[75,3],[97,5],[5,32],[94,44],[1,62],[95,75],[38,95],[58,91],[22,92],[70,90]].forEach(([x,y],i)=>{const s=document.createElement('span');s.className='nd-star';s.textContent=i%3?'★':'✦';s.style.cssText='left:'+x+'%;top:'+y+'%;--star:'+colors[i%5]+';--size:'+(13+i%4*4)+'px;--delay:'+(-i*.45)+'s';stage.prepend(s)});
  function clock(){const d=new Date();root.querySelector('#nd-time').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d)}
  clock();setInterval(clock,15000);

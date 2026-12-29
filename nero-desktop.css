@@ -95,3 +95,30 @@ html.nd-active .workspace>.window[hidden]{display:none!important}
 
 /* Keep the landscape and app controls; hide decorative desktop overlays only. */
 #nd-desktop .nd-sticker,#nd-desktop .nd-star{display:none!important}
+
+/* Uploaded photos determine their frame dimensions. Empty slots retain their original dimensions. */
+#nd-desktop .nd-window.nd-photo-fitted{
+ width:var(--nd-fit-width)!important;height:var(--nd-fit-height)!important;
+ max-width:100%!important;max-height:100%!important;
+}
+#nd-desktop .nd-photoarea img{object-fit:contain!important;object-position:center!important}
+
+/* Give the desktop application's workspace a real viewport-sized containing block.
+   The original legacy workspace used auto sizing, causing the maximized window to collapse. */
+html.nd-active body>main{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:visible!important;transform:none!important;contain:none!important;
+}
+html.nd-active body>main .workspace{
+ position:fixed!important;inset:40px 10px 78px!important;
+ width:calc(100vw - 20px)!important;height:calc(100dvh - 118px)!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;display:block!important;overflow:visible!important;
+ transform:none!important;contain:none!important;pointer-events:none!important;
+}
+@media(max-width:650px){
+ html.nd-active body>main .workspace{
+  inset:36px 6px 75px!important;width:calc(100vw - 12px)!important;height:calc(100dvh - 111px)!important;
+ }
+}

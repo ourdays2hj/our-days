@@ -76,3 +76,28 @@ html.nd-active body .workspace>#library.window>h2,#library.nw-preview-window>h2{
  #library .nw-brand{font-size:17px}
  #library.nw-preview-window{height:calc(100dvh - 110px);width:calc(100vw - 14px)}
 }
+
+/* Normal writing window and maximized state are distinct, with an explicit viewport-bound height. */
+html.nd-active body .workspace>#library.window:not(.maximized){
+ width:min(880px,calc(100vw - 32px))!important;
+ height:min(690px,calc(100dvh - 130px))!important;
+ max-width:100%!important;max-height:100%!important;min-height:0!important;
+}
+html.nd-active body .workspace>#library.window.maximized{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+ margin:0!important;transform:none!important;resize:none!important;
+}
+#library.nw-preview-window.maximized{
+ position:fixed!important;inset:40px 10px 78px!important;width:calc(100vw - 20px)!important;
+ height:calc(100dvh - 118px)!important;max-width:none!important;max-height:none!important;min-height:0!important;
+ transform:none!important;margin:0!important;
+}
+@media(max-width:650px){
+ html.nd-active body .workspace>#library.window:not(.maximized){
+  width:var(--mw,calc(100vw - 20px))!important;height:var(--mh,calc(100dvh - 119px))!important;
+ }
+ #library.nw-preview-window.maximized{
+  inset:36px 6px 75px!important;width:calc(100vw - 12px)!important;height:calc(100dvh - 111px)!important;
+ }
+}
