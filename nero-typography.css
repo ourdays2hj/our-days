@@ -9,4 +9,4 @@
 .nero-prose pre{white-space:pre-wrap}
 .nero-prose font[size="3"]{font-size:1em}
 
-.nero-prose>p.nero-normalized{margin:0!important;padding:0!important;min-height:1.86em}
+.nero-prose>p.nero-normalized{margin:0 0 1.06em!important;padding:0!important;min-height:1.86em}.nero-prose>p.nero-normalized:last-child{margin-bottom:0!important}
