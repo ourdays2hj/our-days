@@ -75,3 +75,22 @@ body.nero-editor-page{margin:0;overflow:hidden;background:#75ade2 url("nero-sky.
  #editor-window #body,#editor-window #preview{font-size:16px}
  #imageResizeHandle{width:22px;height:22px}
 }
+#editor-window .editor-series-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:1px 0 17px;font-size:12px;color:#667a89}
+#editor-window .editor-series-row label{font-weight:600}
+#editor-window .editor-series-row select{background:#f8fafb;border:1px solid #dce4e8;border-radius:5px;min-width:140px;max-width:100%;padding:6px 10px}
+#editor-window .editor-series-row button{border:1px solid #dce4e8;background:#fff;font-size:12px}
+#editor-window .editor-series-row button:disabled{opacity:.45}
+#editor-window #series-message{font-size:11px;color:#9a6767}
+#series-dialog{border:1px solid #cdd8de;border-radius:8px;background:white;padding:0;width:min(390px,calc(100vw - 24px));color:#34424c;box-shadow:0 15px 35px #27405245;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif}
+#series-dialog::backdrop{background:#263f5a44}
+#series-dialog .series-dialog-title{padding:10px 14px;background:linear-gradient(#f8f9fa,#e8edf0);border-bottom:1px solid #dce3e8;font-size:13px;font-weight:650}
+#series-dialog form{display:grid;gap:11px;padding:17px}
+#series-dialog label{font-size:12px;display:grid;gap:5px;color:#52636f}
+#series-dialog input:not([type=file]){border:1px solid #dce4e8;padding:8px;border-radius:5px;font:inherit;width:100%;box-sizing:border-box}
+#series-dialog .series-cover-row{display:flex;align-items:center;gap:12px}
+#series-dialog #series-cover-preview{width:54px;height:72px;object-fit:contain;background:#f1f5f8;border:1px solid #e0e7eb;border-radius:4px}
+#series-dialog input[type=file]{max-width:215px;font-size:11px}
+#series-dialog .series-dialog-actions{display:flex;gap:7px;justify-content:flex-end}
+#series-dialog button{border:1px solid #dce4e8;border-radius:5px;background:#f7f9fa;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+#series-dialog #series-submit{background:#406a86;border-color:#406a86;color:white}
+#series-dialog #series-dialog-status{font-size:11px;color:#a16a6a;min-height:16px}

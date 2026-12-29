@@ -29,9 +29,37 @@ function start(uid){
  async function store(id,value){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite'),s=tx.objectStore('content');if(value===null)s.delete(uid+':'+id);else s.put(value,uid+':'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
  async function load(id){const db=await database();return new Promise((resolve,reject)=>{const req=db.transaction('content').objectStore('content').get(uid+':'+id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  const urls=new Map();
+ const manualFrames=new Map();
+ function applyManualFrame(id,width,height){
+  const w=getWindow(id),area=w.querySelector('.nd-photoarea'),img=area.querySelector('img');
+  if(w.hidden)return;
+  const cw=w.offsetWidth-area.clientWidth,ch=w.offsetHeight-area.clientHeight;
+  const ratio=!img.hidden&&img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:width/Math.max(1,height);
+  const maxW=Math.max(1,stage.clientWidth-cw-8),maxH=Math.max(1,stage.clientHeight-ch-8);
+  const W=Math.max(1,Math.min(Math.max(65,width),maxW,maxH*ratio)),H=W/ratio;
+  w.style.setProperty('--nd-fit-width',Math.round(W+cw)+'px');w.style.setProperty('--nd-fit-height',Math.round(H+ch)+'px');w.classList.add('nd-photo-fitted');
+  if(w.offsetLeft+w.offsetWidth>stage.clientWidth)w.style.left=Math.max(0,stage.clientWidth-w.offsetWidth)+'px';
+  if(w.offsetTop+w.offsetHeight>stage.clientHeight)w.style.top=Math.max(0,stage.clientHeight-w.offsetHeight)+'px';
+ }
+ function enablePhotoResize(id){
+  const w=getWindow(id),area=w.querySelector('.nd-photoarea'),grip=document.createElement('div');
+  grip.className='nd-resize-handle';grip.tabIndex=0;grip.setAttribute('role','button');grip.setAttribute('aria-label','사진창 크기 조절');grip.title='끌어서 사진창 크기 조절';w.append(grip);
+  function change(width,height){manualFrames.set(id,{width,height});applyManualFrame(id,width,height)}
+  function persist(){const v=manualFrames.get(id);if(v)store('frame-'+id,v).catch(()=>{})}
+  grip.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();focus(w);grip.setPointerCapture(e.pointerId);
+   const sx=e.clientX,sy=e.clientY,aw=area.clientWidth,ah=Math.max(1,area.clientHeight),ratio=aw/ah;
+   const move=e=>{const delta=((e.clientX-sx)+(e.clientY-sy)/ratio)/(1+1/(ratio*ratio));const width=Math.max(65,aw+delta);change(width,width/ratio)};
+   const end=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);grip.removeEventListener('lostpointercapture',end);persist()};
+   grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);grip.addEventListener('lostpointercapture',end);
+  });
+  grip.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const ratio=area.clientWidth/Math.max(1,area.clientHeight),width=Math.max(65,area.clientWidth+(['ArrowRight','ArrowDown'].includes(e.key)?20:-20));change(width,width/ratio);persist()});
+  load('frame-'+id).then(v=>{if(v&&Number.isFinite(v.width)&&Number.isFinite(v.height)&&v.width>0&&v.height>0&&!manualFrames.has(id)){manualFrames.set(id,v);fitPhoto(id)}}).catch(()=>{});
+ }
+
  function fitPhoto(id){
   const w=getWindow(id),img=w.querySelector('img');
-  if(w.hidden||img.hidden||!img.naturalWidth||!img.naturalHeight)return;
+  if(w.hidden)return;const manual=manualFrames.get(id);if(manual){applyManualFrame(id,manual.width,manual.height);return}if(img.hidden||!img.naturalWidth||!img.naturalHeight)return;
   const area=w.querySelector('.nd-photoarea'),oldLeft=w.offsetLeft,oldTop=w.offsetTop;
   // Measure the original slot, not the last fitted size, to avoid cumulative shrinking.
   w.classList.remove('nd-photo-fitted');
@@ -52,13 +80,13 @@ function start(uid){
    w.style.top=Math.max(0,Math.min(oldTop,stage.clientHeight-w.offsetHeight))+'px';
   }
  }
- function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.onload=()=>fitPhoto(id);img.src=url;img.hidden=false;if(img.complete&&img.naturalWidth)fitPhoto(id)}else{img.onload=null;img.removeAttribute('src');img.hidden=true;const w=getWindow(id);w.classList.remove('nd-photo-fitted');w.style.removeProperty('--nd-fit-width');w.style.removeProperty('--nd-fit-height')}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
- photos.forEach(id=>load('photo-'+id).then(blob=>{if(blob instanceof Blob)display(id,blob)}).catch(()=>{}));
+ function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.onload=()=>fitPhoto(id);img.src=url;img.hidden=false;if(img.complete&&img.naturalWidth)fitPhoto(id)}else{img.onload=null;img.removeAttribute('src');img.hidden=true;const w=getWindow(id);manualFrames.delete(id);store('frame-'+id,null).catch(()=>{});w.classList.remove('nd-photo-fitted');w.style.removeProperty('--nd-fit-width');w.style.removeProperty('--nd-fit-height')}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
+ photos.forEach(enablePhotoResize);photos.forEach(id=>load('photo-'+id).then(blob=>{if(blob instanceof Blob)display(id,blob)}).catch(()=>{}));
  load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
  let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
  function focus(w){w.style.zIndex=++z}
  function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);focus(w)}
- function reset(){windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function reset(){manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
  function action(id){if(id!=='apps')launcher.hidden=true;
  if(id==='files'||id==='note'){show(id);return}
  if(id==='photos'){photos.forEach(show);return}
@@ -66,7 +94,7 @@ function start(uid){
  if(id==='reset'){reset();return}
  if(id==='logout'){if(preview){tell('로그인 후 화면 미리보기');return}document.getElementById('logout')?.click();return}
  if(preview){tell((allApps.find(a=>a[0]===id)?.[1]||id)+' · 실제 사이트에서 열리는 앱');return}
- window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:id}));
+ if(id==='library')window.dispatchEvent(new Event('nero-library-home'));window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:id}));
  }
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
  if(button.hasAttribute('data-close')){button.closest('.nd-window').hidden=true;return}

@@ -122,3 +122,7 @@ html.nd-active body>main .workspace{
   inset:36px 6px 75px!important;width:calc(100vw - 12px)!important;height:calc(100dvh - 111px)!important;
  }
 }
+#nd-desktop .nd-resize-handle{position:absolute;right:0;bottom:0;width:15px;height:15px;z-index:5;cursor:nwse-resize;touch-action:none;border-radius:0 0 6px 0;background:linear-gradient(135deg,transparent 42%,#a9b4ba 44% 49%,transparent 51% 64%,#a9b4ba 66% 71%,transparent 73% 84%,#a9b4ba 86% 91%,transparent 93%)}
+#nd-desktop .nd-resize-handle:focus-visible{outline:2px solid #7b9db5;outline-offset:-2px}
+#nd-desktop .nd-photofoot{padding-right:19px!important}
+@media(max-width:650px){#nd-desktop .nd-resize-handle{width:21px;height:21px}#nd-desktop .nd-photofoot{padding-right:24px!important}}
