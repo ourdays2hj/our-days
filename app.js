@@ -1,4 +1,5 @@
 import {mountDiary} from './diary.js?v=clean1';
+import {mountMemo} from './memo.js?v=1';
 
 import {requireAccount,logout} from './auth.js?v=neroworld3';
 import {avatarNode} from './icons.js?v=profile-order-1';
@@ -272,12 +273,61 @@ const diaryUI=mountDiary({
 function startDiaryCategories(){
  onSnapshot(doc(db,'diaryCategories',user.uid),snap=>{try{diaryUI.categories(JSON.parse(snap.data()?.data||'[]'))}catch{diaryUI.categories([])}},e=>console.error('Diary categories',e));
 }
+const memoUI=mountMemo($('memoApp'));
+function startMemo(uid){
+ const records=collection(db,'memoUsers',uid,'notes');
+ const categories=doc(db,'memoUsers',uid,'settings','categories');
+ const conflict='다른 기기에서 변경된 내용이에요. 목록으로 돌아가 최신 내용을 확인해 주세요.';
+ memoUI.connect({
+  async save(old,patch){
+   if(!old){
+    const ref=doc(records);
+    const value={...patch,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),revision:1};
+    await setDoc(ref,value);
+    return {id:ref.id,...patch,createdAt:new Date(),updatedAt:new Date(),revision:1}
+   }
+   const ref=doc(records,old.id);
+   return runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists()||snap.data().revision!==old.revision)throw Error(conflict);
+    const revision=old.revision+1;
+    tx.update(ref,{...patch,updatedAt:serverTimestamp(),revision});
+    return {id:old.id,...snap.data(),...patch,updatedAt:new Date(),revision}
+   })
+  },
+  async remove(old){
+   const ref=doc(records,old.id);
+   await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists()||snap.data().revision!==old.revision)throw Error(conflict);
+    tx.delete(ref)
+   })
+  },
+  async saveCats(cats,expected){
+   const data=JSON.stringify(cats);
+   await runTransaction(db,async tx=>{
+    const snap=await tx.get(categories);
+    const current=snap.exists()?snap.data().revision:0;
+    if(current!==expected)throw Error(conflict);
+    tx.set(categories,{data,revision:expected+1,updatedAt:serverTimestamp()})
+   })
+  }
+ });
+ onSnapshot(query(records,orderBy('createdAt','desc')),s=>memoUI.rows(s.docs.map(d=>({id:d.id,...d.data()}))),e=>memoUI.error('notes',e));
+ onSnapshot(categories,s=>{
+  try{const v=s.exists()?s.data():{data:'[]',revision:0};const cats=JSON.parse(v.data);
+   if(!Array.isArray(cats)||!Number.isInteger(v.revision))throw Error('카테고리 데이터 형식을 확인해 주세요.');
+   memoUI.categories(cats,v.revision)
+  }catch(e){memoUI.error('categories',e)}
+ },e=>memoUI.error('categories',e));
+}
 try{
  if(firebaseConfig.apiKey==='PASTE_API_KEY')throw Error('firebase-config.js 설정 필요');
  const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
  user=await requireAccount(auth,db);
  $('logout').onclick=()=>logout(auth);
  window.dispatchEvent(new CustomEvent("ourdays-account-ready",{detail:{uid:user.uid,photoSync:desktopPhotoSync(user.uid)}}));
+ startMemo(user.uid);
  const p=await getDoc(doc(db,'profiles',user.uid));if(p.exists())profile=p.data();
  if(!profile){const nickname=prompt('처음 사용하는 계정의 표시 이름을 입력해 주세요.')?.trim().slice(0,20);if(nickname){profile={nickname,avatar:'♡'};await setDoc(doc(db,'profiles',user.uid),profile)}}
  startLibrarySeries();startDiaryCategories();

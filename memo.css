@@ -1,0 +1,62 @@
+/* Same neutral theme as the diary, with a plain-text editor. */
+#memo{color:#30343a;font:14px/1.5 Pretendard,system-ui,sans-serif}
+#memoApp{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;background:white}
+#memoApp button,.m-manage-dialog button,#memoApp input,#memoApp select,#memoApp textarea,.m-manage-dialog input{font:inherit;color:#465965;border:1px solid #dce4e8;border-radius:5px;background:#fff;padding:6px 9px;min-width:0;min-height:30px;line-height:1.3;box-shadow:none}
+#memoApp button:hover,.m-manage-dialog button:hover{background:#edf3f6}
+#memoApp button.m-primary,.m-manage-dialog button.m-primary{background:#406a86;color:#fff;border-color:#406a86;font-weight:600}
+#memoApp button.m-primary:hover,.m-manage-dialog button.m-primary:hover{background:#34566b}
+.m-top{display:flex;align-items:center;gap:8px;padding:12px 22px;border-bottom:1px solid #e8ecee;flex:none;min-width:0}
+.m-top strong{flex:1;min-width:0;font-size:19px;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-top button{font-size:12px!important;white-space:nowrap}
+.m-content{display:flex;flex:1;min-height:0;overflow:hidden}
+.m-sidebar{width:190px;flex:0 0 190px;background:#f9fafb;padding:12px 10px;border-right:1px solid #e7ebee;overflow:auto}
+.m-side-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px;color:#566672;font-size:12px}
+#memoApp .m-cat-toggle{display:none}
+#memoApp .m-manage{font-size:12px}
+#memoApp .m-cat{display:block;width:100%;text-align:left;background:transparent;border:0;margin:3px 0;overflow-wrap:anywhere}
+#memoApp .m-cat[aria-pressed=true]{color:#2f5670;background:#e1ebf2;font-weight:600}
+.m-pane{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}
+.m-tools{display:flex;align-items:center;gap:7px;padding:12px 24px;border-bottom:1px solid #edf0f2;flex-wrap:wrap}
+.m-count{flex:1;font-size:13px;min-width:80px}
+#memoApp .m-tools input{width:min(180px,40vw)}
+#memoApp .m-tools input,#memoApp .m-tools select{font-size:12px}
+.m-rows{flex:1;min-height:0;overflow:auto;padding:0 24px}
+#memoApp .m-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,20%) 100px;align-items:center;gap:12px;text-align:left;padding:15px 0;border:0;border-radius:0;border-bottom:1px solid #edf0f2;color:#30343a;background:white}
+#memoApp .m-row:hover{background:#f7fafb}
+.m-row-title,.m-row-cat{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-row-title{font-size:14px;font-weight:550}
+.m-row-cat,.m-row-date{color:#85919a;font-size:12px;text-align:right}
+.m-empty{text-align:center;color:#87939a;padding:40px 0;overflow-wrap:anywhere}
+.m-read{flex:1;min-height:0;overflow:auto;padding:20px 26px}
+.m-meta{font-size:12px;color:#829099;margin-bottom:20px}
+.m-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:15px}
+.m-editor{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;padding:18px 24px}
+.m-edit-fields{display:flex;gap:8px;flex:none}
+.m-edit-fields input{flex:1}
+.m-edit-fields select{max-width:40%}
+#memoApp .m-editor textarea{flex:1;min-height:0;resize:none;padding:14px;line-height:1.8;color:#30343a;font-size:15px}
+.m-message{font-size:12px;color:#8b4b4b;overflow-wrap:anywhere}
+.m-manage-dialog{width:min(460px,calc(100vw - 24px))}
+.m-manage-dialog h3{margin:0 0 12px}
+.m-manage-list{max-height:55dvh;overflow:auto}
+.m-manage-row{display:flex;gap:5px;margin:7px 0}
+.m-manage-row input{flex:1;width:0}
+.m-manage-footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:12px}
+.m-manage-footer button:first-child{margin-right:auto}
+html.nd-active body>main .workspace>#memo.window.maximized{position:fixed;inset:0!important;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
+@media(max-width:650px){
+ html.nd-active body>main .workspace>#memo.window:not([hidden]){position:fixed;inset:0!important;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}
+ #memo .window-controls button:nth-child(2){display:none}
+ .m-top{padding:10px 14px}.m-top strong{font-size:17px}
+ .m-content{flex-direction:column}.m-sidebar{width:auto;flex:none;padding:7px 12px;border-right:0;border-bottom:1px solid #e7ebee;max-height:42dvh}
+ .m-side-head{margin:0}.m-side-label{display:none}#memoApp .m-cat-toggle{display:block}
+ .m-sidebar:not(.m-expanded) .m-categories{display:none}
+ .m-tools{padding:9px 12px}.m-rows{padding:0 12px}
+ #memoApp .m-row{grid-template-columns:minmax(0,1fr) minmax(50px,22%) 75px;gap:6px;padding:13px 0}
+ .m-row-cat,.m-row-date{font-size:10px}
+ .m-read,.m-editor{padding:14px}
+}
+@media(min-width:651px){
+ /* Override the writing stylesheet's legacy fixed maximized z-index. */
+ html.nd-active body>main .workspace>#library.window.maximized:not([hidden]){z-index:var(--mz,10)!important}
+}

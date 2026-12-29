@@ -135,3 +135,21 @@ html.nd-active body>main .workspace{
  /* All legacy workspace app windows use the same focus ordering. */
  html.nd-active body>main .workspace>.window:not([hidden]){z-index:var(--mz,10)!important}
 }
+
+/* Desktop widgets and application windows share the root stacking context.
+   Do not isolate their parent containers, or a focused widget cannot cross
+   an application's stacking context. */
+html.nd-active #nd-desktop{position:absolute;z-index:auto;isolation:auto}
+html.nd-active body>main{position:absolute!important;z-index:auto!important}
+html.nd-active body>main .workspace{position:absolute!important;z-index:auto!important}
+#nd-desktop .nd-stage{z-index:auto}
+#nd-desktop .nd-smallcal{cursor:grab;touch-action:none;user-select:none}
+#nd-desktop .nd-smallcal:active{cursor:grabbing}
+#nd-desktop .nd-smallcal:focus-visible{outline:2px solid #729cbd;outline-offset:2px}
+#nd-desktop #nd-time{font:inherit;white-space:nowrap}
+@media(max-width:650px){
+ #nd-desktop .nd-smallcal{display:flex;left:3%;top:49%;width:145px;min-width:0;z-index:22}
+ /* Full-screen application windows stay above the desktop on small screens. */
+ html.nd-active body>main .workspace>.window:not([hidden]){z-index:100000!important}
+ #reader[open]{z-index:100001!important}
+}

@@ -5,6 +5,7 @@ const windows=[...space.querySelectorAll(':scope > .window')];
 const mobile=()=>matchMedia('(max-width:650px)').matches;
 let z=100;
 function focus(w){w.style.setProperty('--mz',++z);w.style.zIndex=z}
+window.neroFocusWindow=focus;
 function clamp(w){
  if(w.hidden||mobile()||w.classList.contains('maximized'))return;
  const bound=(n,max)=>Math.max(0,Math.min(n,Math.max(0,max)));
@@ -47,9 +48,10 @@ window.addEventListener('resize',()=>windows.forEach(clamp));
 const reader=document.getElementById('reader'),heading=document.getElementById('readerHeading');
 window.readerWindowReset=()=>{
  reader.classList.remove('reader-max');reader.style.removeProperty('left');reader.style.removeProperty('top');reader.style.removeProperty('margin');
- reader.style.zIndex=20000;
+ focus(reader);
 };
-document.getElementById('readerMax').onclick=()=>reader.classList.toggle('reader-max');
+reader.addEventListener('pointerdown',()=>focus(reader));
+document.getElementById('readerMax').onclick=()=>{reader.classList.toggle('reader-max');focus(reader)};
 document.getElementById('readerClose').onclick=()=>reader.close();
 reader.addEventListener('close',()=>{document.getElementById('readerBody').replaceChildren();document.getElementById('readerActions').replaceChildren()});
 drag(heading,()=>reader.classList.contains('reader-max')?null:reader.getBoundingClientRect(),(s,x,y)=>{

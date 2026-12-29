@@ -192,6 +192,39 @@ match /manual/{id} {
    && request.resource.data.updatedAt == request.time;
  }
 
+ // Private memo documents and ordered category catalog.
+ match /memoUsers/{uid}/notes/{noteId} {
+  function ownsMemo() { return registered() && request.auth.uid == uid; }
+  function validMemo(d) {
+   return d.keys().hasOnly(['title','text','categoryId','createdAt','updatedAt','revision'])
+    && d.keys().hasAll(['title','text','categoryId','createdAt','updatedAt','revision'])
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 150
+    && d.text is string && d.text.size() <= 200000
+    && d.categoryId is string && d.categoryId.size() <= 80
+    && d.createdAt is timestamp && d.updatedAt == request.time
+    && d.revision is int && d.revision > 0;
+  }
+  allow read, delete: if ownsMemo();
+  allow create: if ownsMemo() && validMemo(request.resource.data)
+   && request.resource.data.createdAt == request.time && request.resource.data.revision == 1;
+  allow update: if ownsMemo() && validMemo(request.resource.data)
+   && request.resource.data.createdAt == resource.data.createdAt
+   && request.resource.data.revision == resource.data.revision + 1;
+ }
+ match /memoUsers/{uid}/settings/categories {
+  function ownsCatalog() { return registered() && request.auth.uid == uid; }
+  function validCatalog(d) {
+   return d.keys().hasOnly(['data','revision','updatedAt'])
+    && d.keys().hasAll(['data','revision','updatedAt'])
+    && d.data is string && d.data.size() <= 20000
+    && d.revision is int && d.revision > 0 && d.updatedAt == request.time;
+  }
+  allow read: if ownsCatalog();
+  allow create: if ownsCatalog() && validCatalog(request.resource.data) && request.resource.data.revision == 1;
+  allow update: if ownsCatalog() && validCatalog(request.resource.data)
+   && request.resource.data.revision == resource.data.revision + 1;
+ }
+
   match /userSettings/{uid} {
     allow read, delete: if registered()
       && request.auth.uid == uid;

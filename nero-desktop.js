@@ -4,21 +4,21 @@ const preview=!!window.NERO_DESKTOP_PREVIEW;
 function start(uid,sync=null){
  if(document.getElementById('nd-desktop'))return;
  const root=document.createElement('div');root.id='nd-desktop';
- const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['note','메모장']];
+ const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['memo','메모장']];
  const allApps=folderItems;
  const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
- root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><button data-action="note">Note</button><span class="nd-status"><span>◒</span><span id="nd-time"></span><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
+ root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><button data-action="note">Note</button><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
  '<div class="nd-stage">'+
- '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="gallery">▧ Gallery</button><button data-action="note">≡ Memo</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
+ '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="gallery">▧ Gallery</button><button data-action="memo">≡ Memo</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
  photo('main','Photo album','nd-mainphoto',true)+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
- '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
+ '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget" tabindex="0" role="group" aria-label="달력 위젯" title="클릭하거나 끌어서 이동"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
  '<img class="nd-sticker nd-stickerimg" style="left:46%;top:1%;transform:rotate(-10deg)" src="nero-stars.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:16%;top:30%;transform:rotate(-12deg)" src="nero-camera.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:90%;top:86%;transform:rotate(10deg)" src="nero-cat.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:86%;top:1%;width:45px" src="nero-rainbow.png" alt="">'+
  '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
  '<div class="nd-launcher" hidden>'+allApps.map(([id,label])=>'<button data-action="'+id+'">'+label+'</button>').join('')+'</div>'+
  '<nav class="nd-dock" aria-label="앱 독">'+[
- tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('note','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff')
+ tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('memo','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff')
  ].join('')+'</nav><div class="nd-toast" role="status" hidden></div><input type="file" accept="image/*" hidden>';
  const stage=root.querySelector('.nd-stage'),input=root.querySelector('input[type=file]'),launcher=root.querySelector('.nd-launcher'),note=root.querySelector('textarea');
  document.body.append(root);document.documentElement.classList.add('nd-active');
@@ -172,11 +172,11 @@ function start(uid,sync=null){
  photos.forEach(enablePhotoResize);photos.forEach(id=>initializePhoto(id).catch(e=>{console.error(e);syncError()}));
  load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
  let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
- function focus(w){if(pc())z=Math.max(z,100);w.style.zIndex=++z}
+ function focus(w){if(window.neroFocusWindow){window.neroFocusWindow(w);return}if(pc())z=Math.max(z,100);w.style.zIndex=++z}
  function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);focus(w)}
- function reset(){manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function reset(){manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);clearCalendarPosition();clampCalendar();z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
  function action(id){if(id!=='apps')launcher.hidden=true;
- if(id==='files'||id==='note'){show(id);return}
+ if(id==='files'||id==='note'||id==='calendar-widget'){show(id);return}
  if(id==='photos'){photos.forEach(show);return}
  if(id==='apps'){launcher.hidden=!launcher.hidden;return}
  if(id==='reset'){reset();return}
@@ -202,8 +202,46 @@ function start(uid,sync=null){
  const colors=['#ffe6a1','#f4bdd7','#b5f4e4','#cdeeff','#ffd3b7'];[[4,7],[17,3],[48,8],[60,4],[75,3],[97,5],[5,32],[94,44],[1,62],[95,75],[38,95],[58,91],[22,92],[70,90]].forEach(([x,y],i)=>{const s=document.createElement('span');s.className='nd-star';s.textContent=i%3?'★':'✦';s.style.cssText='left:'+x+'%;top:'+y+'%;--star:'+colors[i%5]+';--size:'+(13+i%4*4)+'px;--delay:'+(-i*.45)+'s';stage.prepend(s)});
  function clock(){const d=new Date();root.querySelector('#nd-time').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d)}
  clock();setInterval(clock,15000);
- const now=new Date(),y=now.getFullYear(),m=now.getMonth();root.querySelector('#nd-month').textContent=now.toLocaleDateString('en-US',{month:'short',year:'numeric'});
- const c=root.querySelector('.nd-calgrid');'SMTWTFS'.split('').forEach(t=>c.append(Object.assign(document.createElement('span'),{textContent:t})));for(let i=0;i<new Date(y,m,1).getDay();i++)c.append(document.createElement('span'));for(let i=1;i<=new Date(y,m+1,0).getDate();i++)c.append(Object.assign(document.createElement(i===now.getDate()?'b':'span'),{textContent:String(i)}));
+ const calendar=getWindow('calendar-widget'),c=root.querySelector('.nd-calgrid');
+ let calendarKey='',draggingCalendar=false;
+ function renderCalendar(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),key=y+'-'+m+'-'+now.getDate();
+  if(calendarKey===key)return;calendarKey=key;
+  root.querySelector('#nd-month').textContent=now.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  c.replaceChildren();
+  'SMTWTFS'.split('').forEach(t=>c.append(Object.assign(document.createElement('span'),{textContent:t})));
+  for(let i=0;i<new Date(y,m,1).getDay();i++)c.append(document.createElement('span'));
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++)c.append(Object.assign(document.createElement(i===now.getDate()?'b':'span'),{textContent:String(i)}));
+  clampCalendar();
+ }
+ const posKey=()=> 'nero-calendar-position:'+uid+':'+(pc()?'pc':'mobile');
+ function bounds(){return {x:Math.max(0,stage.clientWidth-calendar.offsetWidth),y:Math.max(0,dragHeight()-calendar.offsetHeight)}}
+ function placeCalendar(x,y){const b=bounds();calendar.style.left=Math.max(0,Math.min(b.x,x))+'px';calendar.style.top=Math.max(0,Math.min(b.y,y))+'px'}
+ function clampCalendar(){if(!calendar.hidden)placeCalendar(calendar.offsetLeft,calendar.offsetTop)}
+ function saveCalendar(){try{localStorage.setItem(posKey(),JSON.stringify({x:calendar.offsetLeft,y:calendar.offsetTop}))}catch{}}
+ function clearCalendarPosition(){try{localStorage.removeItem(posKey())}catch{}}
+ function restoreCalendar(){
+  calendar.style.removeProperty('left');calendar.style.removeProperty('top');
+  try{const v=JSON.parse(localStorage.getItem(posKey())||'null');if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y)){placeCalendar(v.x,v.y);return}}catch{}
+  clampCalendar();
+ }
+ calendar.addEventListener('pointerdown',e=>{
+  if(e.button!==0||draggingCalendar)return;
+  focus(calendar);calendar.focus({preventScroll:true});e.preventDefault();draggingCalendar=true;calendar.setPointerCapture(e.pointerId);
+  const startX=e.clientX,startY=e.clientY,left=calendar.offsetLeft,top=calendar.offsetTop;
+  const move=ev=>placeCalendar(left+ev.clientX-startX,top+ev.clientY-startY);
+  const end=()=>{draggingCalendar=false;calendar.removeEventListener('pointermove',move);calendar.removeEventListener('pointerup',end);calendar.removeEventListener('pointercancel',end);calendar.removeEventListener('lostpointercapture',end);saveCalendar()};
+  calendar.addEventListener('pointermove',move);calendar.addEventListener('pointerup',end);calendar.addEventListener('pointercancel',end);calendar.addEventListener('lostpointercapture',end);
+ });
+ calendar.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+  if(delta){e.preventDefault();focus(calendar);placeCalendar(calendar.offsetLeft+delta[0],calendar.offsetTop+delta[1]);saveCalendar()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();focus(calendar)}
+ });
+ let lastPC=pc();
+ window.addEventListener('resize',()=>{if(lastPC!==pc()){lastPC=pc();restoreCalendar()}else clampCalendar()});
+ renderCalendar();restoreCalendar();setInterval(renderCalendar,30000);
+
  if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'));
 }
 if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid,e.detail.photoSync||null)},{once:true});
