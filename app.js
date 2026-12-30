@@ -348,7 +348,7 @@ function startDiaryCategories(){
  onSnapshot(doc(db,'diaryCategories',user.uid),snap=>{try{diaryUI.categories(JSON.parse(snap.data()?.data||'[]'))}catch{diaryUI.categories([])}},e=>console.error('Diary categories',e));
 }
 const memoUI=mountMemo($('memoApp'));
-const DESKTOP_NOTE_RECORD_ID='__nero_desktop_sticky_note_v1__';
+const DESKTOP_NOTE_RECORD_ID='nero_desktop_sticky_note_v1';
 function desktopNoteSync(uid){
  const ref=doc(db,'memoUsers',uid,'notes',DESKTOP_NOTE_RECORD_ID);
  const read=snap=>snap.exists()?{text:snap.data().text,revision:snap.data().revision}:{text:'',revision:0};
