@@ -164,3 +164,10 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
 #nd-desktop .nd-links a span{font-size:12px;color:#737f8a}
 #nd-desktop .nd-links a:hover,#nd-desktop .nd-links a:focus-visible{background:#e0ecf4;outline:none}
 @media(max-width:650px){#nd-desktop .nd-links{width:140px}#nd-desktop .nd-links a{min-height:38px}}
+
+/* View dropdown uses the same appearance as Link. */
+#nd-desktop .nd-view-options{width:170px}
+#nd-desktop .nd-view-options>button{display:block;text-align:left;min-height:30px;padding:6px 9px;border-radius:3px;white-space:nowrap}
+#nd-desktop .nd-view-options>button:hover,#nd-desktop .nd-view-options>button:focus-visible{background:#e0ecf4;outline:none}
+#nd-desktop .nd-menubar{z-index:100002}
+@media(max-width:650px){#nd-desktop .nd-view-options>button{min-height:38px}}
