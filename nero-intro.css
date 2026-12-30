@@ -1,0 +1,42 @@
+/* Personal blog-inspired introduction, scoped entirely to its own app. */
+html.nd-active body>main .workspace>#neroIntro.window{width:min(800px,100%);height:min(720px,100%);background:#fff;color:#25292d}
+html.nd-active body>main .workspace>#neroIntro.window.maximized{position:fixed;inset:29px 0 0!important;width:100vw;height:calc(100dvh - 29px);max-width:none;max-height:none;border:0;border-radius:0}
+#neroIntro .ni-bar{flex:none;display:grid;grid-template-columns:75px minmax(0,1fr) 75px;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid #dfe6eb;background:#fff}
+#ni-blog{text-align:center;font-size:21px;letter-spacing:-.035em;font-weight:650;color:#344e63;overflow-wrap:anywhere}
+#neroIntro .ni-bar button,#neroIntro .ni-actions button,#neroIntro #ni-reset-photo,#neroIntro .ni-file-label{border:1px solid #d9e1e7;border-radius:6px;padding:8px 10px;background:#fff;color:#46667b;font-size:13px;font-weight:600;white-space:nowrap;text-align:center;cursor:pointer}
+#neroIntro #ni-edit,#neroIntro #ni-save{background:#4c6d85;color:#fff;border-color:#4c6d85}
+#neroIntro .ni-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#neroIntro .ni-post{max-width:680px;min-height:100%;margin:auto;padding:52px 36px 100px;text-align:center}
+#neroIntro .ni-category{font-size:15px;letter-spacing:.045em;color:#60798d;overflow-wrap:anywhere}
+#neroIntro h1{font-size:clamp(24px,4.4vw,34px);font-weight:600;letter-spacing:-.045em;line-height:1.45;overflow-wrap:anywhere;margin:20px 0 35px;word-break:keep-all}
+#neroIntro .ni-avatar{width:76px;height:76px;margin:0 auto;border-radius:50%;background:#d8e7ef url("nero-main-drop.webp") 35.86% 51%/375.73% 211.46% no-repeat;overflow:hidden;flex:none}
+#neroIntro .ni-avatar.ni-custom-photo{background-position:center;background-size:cover}
+#neroIntro .ni-name{font-size:17px;color:#414a51;margin:13px 0 3px;overflow-wrap:anywhere}
+#neroIntro #ni-date{font-size:13px;color:#8b969e;font-variant-numeric:tabular-nums}
+#neroIntro hr{border:0;border-top:1px solid #e1e7eb;margin:37px 0 32px}
+#neroIntro .ni-body{white-space:pre-wrap;font-size:16px;line-height:2;overflow-wrap:anywhere;word-break:keep-all}
+#neroIntro .ni-body.ni-empty{color:#8996a0;font-size:14px}
+#neroIntro .ni-form{max-width:620px;margin:auto;padding:24px 30px 40px;display:grid;gap:15px}
+#neroIntro .ni-form label:not(.ni-file-label){display:grid;gap:6px;color:#4c6272;font-size:13px;font-weight:600;min-width:0}
+#neroIntro .ni-form input:not([type=file]),#neroIntro .ni-form textarea{width:100%;min-width:0;min-height:40px;padding:10px 12px;color:#25292d;border:1px solid #d8e0e6;border-radius:6px;background:#fff;font-size:16px;font-weight:400;box-shadow:none}
+#neroIntro .ni-form textarea{resize:vertical;line-height:1.8}
+#neroIntro .ni-profile-edit{display:flex;align-items:center;gap:14px}
+#neroIntro .ni-profile-edit .ni-avatar{margin:0;width:64px;height:64px}
+#neroIntro .ni-profile-edit>div:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#neroIntro #ni-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#neroIntro .ni-profile-edit>div:has(#ni-file:focus-visible) .ni-file-label{outline:2px solid #82a9c2;outline-offset:2px}
+#neroIntro .ni-actions{display:flex;justify-content:flex-end;gap:8px}
+#neroIntro .ni-actions button{min-width:85px}
+#neroIntro .ni-status{flex:none;padding:9px 18px;border-top:1px solid #e4e9ed;color:#50677a;background:#f6f9fb;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ html.nd-active body>main .workspace>#neroIntro.window:not([hidden]){position:fixed;inset:29px 0 0!important;width:100vw;height:calc(100dvh - 29px);max-width:none;max-height:none;border:0;border-radius:0}
+ #neroIntro>h2{display:none}
+ #neroIntro .ni-bar{padding:9px 12px;grid-template-columns:65px minmax(0,1fr) 65px}
+ #neroIntro .ni-bar button{min-height:40px}
+ #ni-blog{font-size:19px}
+ #neroIntro .ni-post{padding:50px 23px 75px}
+ #neroIntro h1{font-size:clamp(23px,5.8vw,31px);margin:18px 0 34px}
+ #neroIntro .ni-avatar{width:68px;height:68px}
+ #neroIntro .ni-form{padding:20px 17px 28px}
+ #neroIntro .ni-body{font-size:16px}
+}

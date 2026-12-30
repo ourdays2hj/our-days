@@ -1,12 +1,13 @@
 import {mountDiary} from './diary.js?v=clean1';
 import {mountMemo} from './memo.js?v=1';
+import {mountIntro,INTRO_RECORD_ID} from './nero-intro.js?v=1';
 
 import {requireAccount,logout} from './auth.js?v=neroworld3';
 import {avatarNode} from './icons.js?v=profile-order-1';
 import {firebaseConfig} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js?v=dream9';
-import {getFirestore,collection,addDoc,onSnapshot,query,orderBy,limit,serverTimestamp,doc,setDoc,getDoc,getDocs,updateDoc,deleteDoc,writeBatch,where,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,addDoc,onSnapshot,query,orderBy,limit,serverTimestamp,doc,setDoc,getDoc,getDocFromServer,getDocs,updateDoc,deleteDoc,writeBatch,where,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const $=id=>document.getElementById(id), el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};let db,user,profile;
 function ready(){if(!user||!profile){alert('로그인 및 프로필 연결 상태를 확인해 주세요.');return false}return true}function base(){return {uid:user.uid,nickname:profile.nickname,avatar:profile.avatar,createdAt:serverTimestamp()}}async function action(fn){try{await fn()}catch(e){alert('저장 실패: '+e.message)}}
 async function picture(f){if(!f)return '';if(f.size>15000000)throw Error('15MB 이하 사진을 선택하세요.');const im=await createImageBitmap(f),c=document.createElement('canvas'),r=Math.min(1,1000/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();for(let q=.8;q>=.15;q-=.1){const s=c.toDataURL('image/jpeg',q);if(s.length<240000)return s}throw Error('사진이 너무 큽니다.');}
@@ -313,7 +314,7 @@ function startMemo(uid){
    })
   }
  });
- onSnapshot(query(records,orderBy('createdAt','desc')),s=>memoUI.rows(s.docs.map(d=>({id:d.id,...d.data()}))),e=>memoUI.error('notes',e));
+ onSnapshot(query(records,orderBy('createdAt','desc')),s=>memoUI.rows(s.docs.filter(d=>d.id!==INTRO_RECORD_ID).map(d=>({id:d.id,...d.data()}))),e=>memoUI.error('notes',e));
  onSnapshot(categories,s=>{
   try{const v=s.exists()?s.data():{data:'[]',revision:0};const cats=JSON.parse(v.data);
    if(!Array.isArray(cats)||!Number.isInteger(v.revision))throw Error('카테고리 데이터 형식을 확인해 주세요.');
@@ -321,11 +322,36 @@ function startMemo(uid){
   }catch(e){memoUI.error('categories',e)}
  },e=>memoUI.error('categories',e));
 }
+// Account-private intro: reuse the existing permitted note schema without
+// changing Firebase security rules or touching any regular memo documents.
+function desktopIntroSync(uid){
+ const ref=doc(db,'memoUsers',uid,'notes',INTRO_RECORD_ID);
+ return {
+  async read(){
+   const snap=await getDocFromServer(ref);
+   return snap.exists()?{value:JSON.parse(snap.data().text),revision:snap.data().revision}:{value:null,revision:0};
+  },
+  async save(value,expected){
+   const text=JSON.stringify(value);
+   if(text.length>190000||new TextEncoder().encode(text).length>195000)throw Error('자기소개 내용이나 사진의 용량이 너무 커요.');
+   return runTransaction(db,async tx=>{
+    const snap=await tx.get(ref),revision=snap.exists()?snap.data().revision:0;
+    if(revision!==expected)throw Error('다른 기기에서 수정된 내용이 있어요. 지금 작성한 내용을 복사한 뒤 취소하고 다시 열어 주세요.');
+    const patch={title:'Nero Drop 자기소개',text,categoryId:'',revision:revision+1,updatedAt:serverTimestamp()};
+    if(snap.exists())tx.update(ref,patch);
+    else tx.set(ref,{...patch,createdAt:serverTimestamp()});
+    return revision+1;
+   });
+  }
+ };
+}
+
 try{
  if(firebaseConfig.apiKey==='PASTE_API_KEY')throw Error('firebase-config.js 설정 필요');
  const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
  user=await requireAccount(auth,db);
  $('logout').onclick=()=>logout(auth);
+ mountIntro($('neroIntro'),desktopIntroSync(user.uid));
  window.dispatchEvent(new CustomEvent("ourdays-account-ready",{detail:{uid:user.uid,photoSync:desktopPhotoSync(user.uid)}}));
  startMemo(user.uid);
  const p=await getDoc(doc(db,'profiles',user.uid));if(p.exists())profile=p.data();

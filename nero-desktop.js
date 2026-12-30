@@ -5,7 +5,7 @@ function start(uid,sync=null){
  if(document.getElementById('nd-desktop'))return;
  const root=document.createElement('div');root.id='nd-desktop';
  const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['memo','메모장']];
- const allApps=folderItems;
+ const allApps=[...folderItems,['neroIntro','자기소개']];
  const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
@@ -14,6 +14,9 @@ function start(uid,sync=null){
  '<button type="button" class="nd-art-shortcut nd-art-camera" data-action="gallery" aria-label="참고사진 열기" title="참고사진"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<button type="button" class="nd-art-shortcut nd-art-folder" data-action="library" aria-label="글 목록 열기" title="글"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<button type="button" class="nd-art-shortcut nd-art-notepad" data-action="memo" aria-label="메모장 열기" title="메모장"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-intro-title" data-action="neroIntro" aria-label="Nero Drop 자기소개 열기" title="자기소개"></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-intro-cat" data-action="neroIntro" aria-label="고양이 사진 · 자기소개" title="자기소개"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-intro-accept" data-action="neroIntro" aria-label="Accept · 자기소개 열기" title="자기소개"></button>'+
  '<div class="nd-art-player" aria-label="Mine · Bazzi 음악 플레이어">'+
  '<img class="nd-art-cover" src="nero-mine-cover.webp" alt="Mine 앨범 커버" draggable="false">'+
  '<div class="nd-art-track"><strong>Mine</strong><span>Bazzi</span></div>'+
