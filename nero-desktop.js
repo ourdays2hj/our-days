@@ -17,7 +17,7 @@ function start(uid,sync=null){
  '<div class="nd-art-player" aria-label="Mine · Bazzi 음악 플레이어">'+
  '<img class="nd-art-cover" src="nero-mine-cover.webp" alt="Mine 앨범 커버" draggable="false">'+
  '<div class="nd-art-track"><strong>Mine</strong><span>Bazzi</span></div>'+
- '<div class="nd-art-controls"><button type="button" data-player="previous" aria-label="곡 처음으로" title="곡 처음으로"><span class="nd-art-prev" aria-hidden="true"></span></button><button type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-play" aria-hidden="true"></span></button><button type="button" data-player="next" aria-label="곡 다시 재생" title="곡 다시 재생"><span class="nd-art-next" aria-hidden="true"></span></button></div>'+
+ '<div class="nd-art-controls"><button type="button" data-player="previous" aria-label="이전 곡" title="이전 곡"><span class="nd-art-prev" aria-hidden="true"></span></button><button type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-play" aria-hidden="true"></span></button><button type="button" data-player="next" aria-label="다음 곡" title="다음 곡"><span class="nd-art-next" aria-hidden="true"></span></button></div>'+
  '<input class="nd-art-seek" aria-label="재생 위치" type="range" min="0" max="135" step="0.1" value="0" title="재생 위치">'+
  '</div><div class="nd-art-tape" aria-hidden="true"></div>'+
  '<button class="nd-art-wave" type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-wave-icon" aria-hidden="true"></span></button>'+
@@ -217,20 +217,43 @@ function start(uid,sync=null){
  }
  // The supplied audio is a local static file, not an embedded website or external player.
  const audio=root.querySelector('#nd-main-audio'),seek=root.querySelector('.nd-art-seek');
+ const player=root.querySelector('.nd-art-player'),art=root.querySelector('.nd-art-cover'),trackText=root.querySelector('.nd-art-track'),
+       trackTitle=trackText.querySelector('strong'),trackArtist=trackText.querySelector('span');
+ const playlist=[
+  {title:'Mine',artist:'Bazzi',cover:'nero-mine-cover.webp',src:'nero-mine.mp3',duration:135},
+  {title:'Love You Like A Love Song',artist:'QiYuan-singer (Cover)',cover:'nero-love-song-cover.webp',src:'nero-love-song.mp3',duration:186.192,original:'Selena Gomez'}
+ ];
  const musicButtons=[...root.querySelectorAll('[data-player="toggle"]')];
- let pendingSeek=null,metadataRequested=false;
+ let currentTrack=0,pendingSeek=null,metadataRequested=false,playGeneration=0;
  function paintPlayer(){
   const playing=!audio.paused&&!audio.ended;
   musicButtons.forEach(b=>{b.setAttribute('aria-pressed',String(playing));b.setAttribute('aria-label',playing?'일시정지':'재생');b.title=playing?'일시정지':'재생'});
-  const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:Number(seek.max);
-  if(duration)seek.max=String(duration);if(pendingSeek===null)seek.value=String(audio.currentTime||0);
+  const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:playlist[currentTrack].duration;
+  seek.max=String(duration);if(pendingSeek===null)seek.value=String(audio.currentTime||0);
   seek.style.setProperty('--nd-progress',Math.min(100,Number(seek.value)/duration*100)+'%');
  }
- function playSong(){audio.play().catch(()=>{paintPlayer();tell('음원 재생에 실패했어요. 파일 업로드를 확인해 주세요.')})}
+ function setTrackText(){
+  const t=playlist[currentTrack];trackTitle.textContent=t.title;trackArtist.textContent=t.artist;
+  trackText.classList.toggle('nd-art-long-title',t.title.length>18);
+  trackText.title=t.original?t.title+' · '+t.artist+' · 원곡 '+t.original:t.title+' · '+t.artist;
+  art.src=t.cover;art.alt=t.title+' 앨범 커버';
+  player.setAttribute('aria-label',t.title+' · '+t.artist+' 음악 플레이어');
+ }
+ function playSong(){
+  const generation=++playGeneration;
+  audio.play().catch(err=>{if(generation===playGeneration&&err?.name!=='AbortError'){paintPlayer();tell('음원 재생에 실패했어요. 파일 업로드를 확인해 주세요.')}});
+ }
+ function selectTrack(index,autoplay){
+  ++playGeneration;audio.pause();
+  currentTrack=(index+playlist.length)%playlist.length;pendingSeek=null;metadataRequested=false;
+  const t=playlist[currentTrack];audio.preload='none';audio.src=t.src;audio.load();
+  seek.max=String(t.duration);seek.value='0';seek.style.setProperty('--nd-progress','0%');
+  setTrackText();paintPlayer();if(autoplay)playSong();
+ }
  function playerAction(command){
-  if(command==='toggle'){if(audio.paused||audio.ended)playSong();else audio.pause()}
-  else if(command==='previous'){pendingSeek=null;try{audio.currentTime=0}catch{}paintPlayer()}
-  else if(command==='next'){pendingSeek=null;try{audio.currentTime=0}catch{}playSong()}
+  if(command==='toggle'){if(audio.paused||audio.ended)playSong();else{++playGeneration;audio.pause()}}
+  else if(command==='previous')selectTrack(currentTrack-1,true);
+  else if(command==='next')selectTrack(currentTrack+1,true);
  }
  seek.addEventListener('input',()=>{
   const value=Number(seek.value);
@@ -239,10 +262,11 @@ function start(uid,sync=null){
   seek.style.setProperty('--nd-progress',(Number(seek.value)/Number(seek.max)*100)+'%');
  });
  audio.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){audio.currentTime=Math.min(pendingSeek,audio.duration);pendingSeek=null}paintPlayer()});
- for(const ev of ['play','pause','ended','timeupdate','durationchange','seeked'])audio.addEventListener(ev,paintPlayer);
+ for(const ev of ['play','pause','timeupdate','durationchange','seeked'])audio.addEventListener(ev,paintPlayer);
+ audio.addEventListener('ended',()=>selectTrack(currentTrack+1,true));
  audio.addEventListener('error',()=>{paintPlayer();tell('음원 파일을 불러오지 못했어요.')});
- window.addEventListener('pagehide',()=>audio.pause());
- paintPlayer();
+ window.addEventListener('pagehide',()=>{++playGeneration;audio.pause()});
+ setTrackText();paintPlayer();
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
  if(button.dataset.player){playerAction(button.dataset.player);return}
  if(button.hasAttribute('data-close')){button.closest('.nd-window').hidden=true;return}

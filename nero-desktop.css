@@ -246,3 +246,12 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
  #nd-desktop .nd-art-track strong{font-size:max(8px,2.15cqw)}
  #nd-desktop .nd-art-track span{font-size:max(7px,1.55cqw)}
 }
+
+/* Long song names fit inside the original printed playlist card. */
+#nd-desktop .nd-art-track.nd-art-long-title{top:9%;right:5%;white-space:normal;line-height:1.06;gap:.24cqw}
+#nd-desktop .nd-art-track.nd-art-long-title strong{font-size:1.48cqw;letter-spacing:-.018em;overflow-wrap:normal;word-break:normal}
+#nd-desktop .nd-art-track.nd-art-long-title span{font-size:1.12cqw;white-space:nowrap;letter-spacing:-.025em}
+@media(max-width:650px){
+ #nd-desktop .nd-art-track.nd-art-long-title strong{font-size:max(5.5px,1.48cqw)}
+ #nd-desktop .nd-art-track.nd-art-long-title span{font-size:max(5px,1.12cqw)}
+}
