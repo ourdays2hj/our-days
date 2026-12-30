@@ -9,7 +9,7 @@ function start(uid,sync=null){
  const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
- root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><button data-action="note">Note</button><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
+ root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><button data-action="reset">View</button><div class="nd-linkmenu"><button type="button" data-action="link" aria-expanded="false" aria-controls="nd-links">Link</button><nav id="nd-links" class="nd-links" aria-label="외부 링크" hidden><a href="https://x.com/neronothin_" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a><a href="https://www.postype.com/@remnantsadrift" target="_blank" rel="noopener noreferrer">Postype <span aria-hidden="true">↗</span></a></nav></div><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
  '<div class="nd-stage">'+
  '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="gallery">▧ Gallery</button><button data-action="memo">≡ Memo</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
  photo('main','Photo album','nd-mainphoto',true)+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
@@ -175,7 +175,18 @@ function start(uid,sync=null){
  function focus(w){if(window.neroFocusWindow){window.neroFocusWindow(w);return}if(pc())z=Math.max(z,100);w.style.zIndex=++z}
  function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);focus(w)}
  function reset(){manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);clearCalendarPosition();clampCalendar();z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ const linkMenu=root.querySelector('.nd-linkmenu'),linkButton=linkMenu.querySelector('button'),links=linkMenu.querySelector('.nd-links');
+ function setLinks(open){
+  links.hidden=!open;linkButton.setAttribute('aria-expanded',String(open));
+  linkMenu.closest('.nd-menubar').classList.toggle('nd-links-open',open);
+ }
+ document.addEventListener('click',e=>{if(!linkMenu.contains(e.target))setLinks(false)});
+ linkMenu.addEventListener('click',e=>{if(e.target.closest('a'))setLinks(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){setLinks(false);linkButton.focus()}});
+ linkMenu.addEventListener('focusout',e=>{if(e.relatedTarget&&!linkMenu.contains(e.relatedTarget))setLinks(false)});
  function action(id){if(id!=='apps')launcher.hidden=true;
+ if(id==='link'){setLinks(links.hidden);return}
+ setLinks(false);
  if(id==='files'||id==='note'||id==='calendar-widget'){show(id);return}
  if(id==='photos'){photos.forEach(show);return}
  if(id==='apps'){launcher.hidden=!launcher.hidden;return}
