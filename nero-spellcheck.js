@@ -147,6 +147,18 @@ toggle.addEventListener('click',()=>{el('notice').textContent='';if(active)close
 el('close').addEventListener('click',close);el('finish').addEventListener('click',close);el('again').addEventListener('click',start);
 el('apply').addEventListener('click',apply);el('skip').addEventListener('click',()=>{const e=current();if(e){e.state='skipped';advance()}});
 el('prev').addEventListener('click',()=>move(-1));el('next').addEventListener('click',()=>move(1));
+// A click on an existing red underline opens that specific suggestion.
+editor.addEventListener('click',event=>{
+ if(!active||event.shiftKey||event.ctrlKey||event.metaKey||event.altKey||event.detail>1)return;
+ const selection=window.getSelection?.();if(selection&&!selection.isCollapsed)return;
+ for(let i=0;i<errors.length;i++){
+  const e=errors[i];if(e.state!=='pending')continue;
+  const r=getRange(e);if(!r)continue;
+  if(Array.from(r.getClientRects()).some(b=>event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top&&event.clientY<=b.bottom)){
+   index=i;render(false);return;
+  }
+ }
+});
 scroller.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
 document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){close();e.preventDefault();toggle.focus()}});
 window.NeroSpellcheck={close,undo,reset(){close();history=[];future=[];el('notice').textContent=''}};

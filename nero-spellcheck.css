@@ -56,3 +56,17 @@
  #nero-spell-panel .spell-footer{padding:7px 13px max(8px,env(safe-area-inset-bottom));gap:5px}
  #editor-window #nero-spell-panel button:not(#nero-spell-close){min-height:32px}
 }
+
+/* Primary buttons must override the generic panel button rule (including :not). */
+#editor-window #nero-spell-panel button#nero-spell-apply,
+#editor-window #nero-spell-panel button#nero-spell-finish {
+ background:#406a86;
+ border-color:#406a86;
+ color:#fff;
+}
+#editor-window #nero-spell-panel button#nero-spell-apply:hover:not(:disabled),
+#editor-window #nero-spell-panel button#nero-spell-finish:hover:not(:disabled) {
+ background:#31566f;
+ border-color:#31566f;
+ color:#fff;
+}
