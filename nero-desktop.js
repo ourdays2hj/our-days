@@ -14,9 +14,7 @@ function start(uid,sync=null){
  '<button type="button" class="nd-art-shortcut nd-art-camera" data-action="gallery" aria-label="참고사진 열기" title="참고사진"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<button type="button" class="nd-art-shortcut nd-art-folder" data-action="library" aria-label="글 목록 열기" title="글"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<button type="button" class="nd-art-shortcut nd-art-notepad" data-action="memo" aria-label="메모장 열기" title="메모장"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
- '<button type="button" class="nd-art-shortcut nd-art-intro-title" data-action="neroIntro" aria-label="Nero Drop 자기소개 열기" title="자기소개"></button>'+
- '<button type="button" class="nd-art-shortcut nd-art-intro-cat" data-action="neroIntro" aria-label="고양이 사진 · 자기소개" title="자기소개"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
- '<button type="button" class="nd-art-shortcut nd-art-intro-accept" data-action="neroIntro" aria-label="Accept · 자기소개 열기" title="자기소개"></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-intro-card" data-action="neroIntro" aria-label="Nero Drop 자기소개 열기"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<div class="nd-art-player" aria-label="Mine · Bazzi 음악 플레이어">'+
  '<img class="nd-art-cover" src="nero-mine-cover.webp" alt="Mine 앨범 커버" draggable="false">'+
  '<div class="nd-art-track"><strong>Mine</strong><span>Bazzi</span></div>'+
