@@ -171,3 +171,78 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
 #nd-desktop .nd-view-options>button:hover,#nd-desktop .nd-view-options>button:focus-visible{background:#e0ecf4;outline:none}
 #nd-desktop .nd-menubar{z-index:100002}
 @media(max-width:650px){#nd-desktop .nd-view-options>button{min-height:38px}}
+
+/* Fixed Nero Drop collage. Other snapshots retain the original photo upload,
+   frame sizing, dragging and Firebase synchronization behavior. */
+#nd-desktop .nd-main-fixed{
+ width:min(57%,calc((100dvh - 125px)*1.40 - 65px));
+ height:auto;
+ min-width:0;
+ max-width:calc(100% - 12px);
+}
+#nd-desktop .nd-main-fixed .nd-title{cursor:default;touch-action:auto}
+#nd-desktop .nd-main-art{
+ position:relative;aspect-ratio:1672/941;margin:7px;
+ flex:none;min-width:0;isolation:isolate;overflow:hidden;
+ container-type:inline-size;background:#96d7ed;border:1px solid #c4dbe7;
+}
+#nd-desktop .nd-main-image{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
+#nd-desktop .nd-main-art .nd-art-shortcut{position:absolute;z-index:2;display:block;background:transparent;border-radius:13%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nd-desktop .nd-art-camera{left:5.5%;top:33.6%;width:19%;height:25.9%}
+#nd-desktop .nd-art-folder{left:57.7%;top:16.8%;width:14.9%;height:21.5%}
+#nd-desktop .nd-art-notepad{left:72.4%;top:15%;width:20.1%;height:28.9%}
+#nd-desktop .nd-art-shortcut:hover{background:#fff1;box-shadow:inset 0 0 0 1.5px #fff9}
+#nd-desktop .nd-art-shortcut:focus-visible{outline:2px solid #397da8;outline-offset:2px}
+#nd-desktop .nd-art-cursor{
+ position:absolute;bottom:-1%;right:1%;
+ width:clamp(13px,2.2cqw,26px);aspect-ratio:456/725;
+ background:url("nero-shortcut-cursor.webp") 57.3% 47.2%/236.84% 148.97% no-repeat;
+ image-rendering:pixelated;pointer-events:none;
+ /* Clip the white margin, while preserving the supplied pixel cursor itself. */
+ clip-path:polygon(0 0,8.33% 0,8.33% 5.24%,16.67% 5.24%,16.67% 10.48%,25% 10.48%,25% 15.72%,33.33% 15.72%,33.33% 20.97%,41.67% 20.97%,41.67% 26.21%,50% 26.21%,50% 31.45%,58.33% 31.45%,58.33% 36.69%,66.67% 36.69%,66.67% 41.93%,75% 41.93%,75% 47.17%,83.33% 47.17%,83.33% 52.41%,91.67% 52.41%,91.67% 57.66%,100% 57.66%,100% 63%,91.67% 63%,91.67% 68.2%,66.67% 68.2%,66.67% 73.5%,75% 73.5%,75% 84.0%,83.33% 84.0%,83.33% 94.5%,75% 94.5%,75% 100%,58.33% 100%,58.33% 94.5%,50% 94.5%,50% 84%,41.67% 84%,41.67% 73.5%,33.33% 73.5%,33.33% 78.75%,25% 78.75%,25% 84%,16.67% 84%,16.67% 89.5%,0 89.5%);
+}
+#nd-desktop .nd-art-folder .nd-art-cursor{right:3%;bottom:2%}
+#nd-desktop .nd-art-notepad .nd-art-cursor{right:6%;bottom:4%}
+#nd-desktop .nd-art-camera .nd-art-cursor{right:3%;bottom:2%}
+
+/* The original collage is not redrawn; a fitted live player replaces the printed
+   player area. The original gingham tape is drawn in front via a clipped copy. */
+#nd-desktop .nd-art-player{
+ position:absolute;z-index:3;left:59.12%;top:44.3%;width:30.53%;height:27.42%;
+ border-radius:10%/18%;background:linear-gradient(155deg,#92add4 0%,#9dbbdf 43%,#91b0d8 100%);
+ box-shadow:inset 0 0 0 1.4px #f4fbffb8,inset 0 -3px 7px #7899c044,0 2px 5px #52759d30;
+ color:#fff;
+}
+#nd-desktop .nd-art-cover{position:absolute;left:5.1%;top:10.1%;width:33.4%;height:65.1%;object-fit:cover;border-radius:12%;box-shadow:0 1px 4px #3c5e7b40;pointer-events:none}
+#nd-desktop .nd-art-track{position:absolute;left:43.1%;top:12%;right:7%;display:flex;flex-direction:column;gap:0;line-height:1.13;white-space:nowrap;text-shadow:0 1px 1px #41618c36}
+#nd-desktop .nd-art-track strong{font-size:1.95cqw;font-weight:700;letter-spacing:-.035em}
+#nd-desktop .nd-art-track span{font-size:1.40cqw;font-weight:500;font-style:italic;opacity:.96}
+#nd-desktop .nd-art-controls{position:absolute;left:43%;right:7%;top:44%;height:26%;display:flex;align-items:center;justify-content:space-between;gap:3%}
+#nd-desktop .nd-art-controls button{display:grid;place-items:center;width:31%;height:100%;color:white;border-radius:20%;background:transparent;touch-action:manipulation}
+#nd-desktop .nd-art-controls button:hover{background:#e5f5ff25}
+#nd-desktop .nd-art-controls button:focus-visible,#nd-desktop .nd-art-wave:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#nd-desktop .nd-art-prev,#nd-desktop .nd-art-next{height:41%;width:65%;background:currentColor;clip-path:polygon(0 50%,50% 0,50% 40%,100% 0,100% 100%,50% 60%,50% 100%)}
+#nd-desktop .nd-art-next{transform:scaleX(-1)}
+#nd-desktop .nd-art-play{height:59%;width:48%;background:currentColor;clip-path:polygon(13% 0,100% 50%,13% 100%)}
+#nd-desktop [data-player=toggle][aria-pressed=true] .nd-art-play{clip-path:polygon(0 0,36% 0,36% 100%,0 100%,0 0,64% 0,100% 0,100% 100%,64% 100%,64% 0)}
+#nd-desktop .nd-art-seek{
+ position:absolute;left:12.3%;top:80%;width:75%;height:10%;margin:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent;--nd-progress:0%;touch-action:pan-y;
+}
+#nd-desktop .nd-art-seek::-webkit-slider-runnable-track{height:max(2px,.40cqw);border-radius:999px;background:linear-gradient(to right,#fff 0 var(--nd-progress),#e7effbb0 var(--nd-progress) 100%)}
+#nd-desktop .nd-art-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:max(7px,1.1cqw);height:max(7px,1.1cqw);margin-top:calc((max(2px,.40cqw) - max(7px,1.1cqw))/2);border:0;border-radius:50%;background:#fff}
+#nd-desktop .nd-art-seek::-moz-range-track{height:max(2px,.40cqw);border-radius:999px;background:linear-gradient(to right,#fff 0 var(--nd-progress),#e7effbb0 var(--nd-progress) 100%)}
+#nd-desktop .nd-art-seek::-moz-range-thumb{width:max(7px,1.1cqw);height:max(7px,1.1cqw);border:0;border-radius:50%;background:#fff}
+#nd-desktop .nd-art-tape{position:absolute;z-index:4;inset:0;background:url("nero-main-drop.webp") center/100% 100% no-repeat;pointer-events:none;clip-path:polygon(80.2% 70.5%,92.3% 62.4%,92.85% 69.5%,79.2% 78.5%)}
+#nd-desktop .nd-art-wave{position:absolute;z-index:3;left:4.6%;top:66%;width:19.5%;height:15%;border-radius:35%;transform:rotate(-5deg);display:block;background:transparent}
+#nd-desktop .nd-art-wave-icon{position:absolute;left:7%;top:29%;width:10%;height:37%;border-radius:3px;background:#c4dffa;display:grid;place-items:center}
+#nd-desktop .nd-art-wave-icon:after{content:"";width:65%;height:80%;background:#14252e;clip-path:polygon(0 0,100% 50%,0 100%)}
+#nd-desktop .nd-art-wave[aria-pressed=true] .nd-art-wave-icon:after{clip-path:polygon(0 0,36% 0,36% 100%,0 100%,0 0,64% 0,100% 0,100% 100%,64% 100%,64% 0)}
+#nd-desktop .nd-art-wave:hover{box-shadow:inset 0 0 0 1px #fff8}
+#nd-desktop #nd-main-audio{display:none}
+@media(max-width:650px){
+ #nd-desktop .nd-main-fixed{left:4%;top:25%;width:92%;height:auto}
+ #nd-desktop .nd-main-art{margin:4px}
+ #nd-desktop .nd-art-cursor{width:clamp(11px,3.0cqw,19px)}
+ #nd-desktop .nd-art-track strong{font-size:max(8px,2.15cqw)}
+ #nd-desktop .nd-art-track span{font-size:max(7px,1.55cqw)}
+}

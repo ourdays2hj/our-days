@@ -9,10 +9,24 @@ function start(uid,sync=null){
  const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
+ const mainPhoto=()=>'<section class="nd-window nd-mainphoto nd-main-fixed" data-window="main"><div class="nd-title"><span>Photo album</span></div><div class="nd-main-art">'+
+ '<img class="nd-main-image" src="nero-main-drop.webp" width="1672" height="941" alt="Nero Drop collage" draggable="false">'+
+ '<button type="button" class="nd-art-shortcut nd-art-camera" data-action="gallery" aria-label="참고사진 열기" title="참고사진"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-folder" data-action="library" aria-label="글 목록 열기" title="글"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-notepad" data-action="memo" aria-label="메모장 열기" title="메모장"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<div class="nd-art-player" aria-label="Mine · Bazzi 음악 플레이어">'+
+ '<img class="nd-art-cover" src="nero-mine-cover.webp" alt="Mine 앨범 커버" draggable="false">'+
+ '<div class="nd-art-track"><strong>Mine</strong><span>Bazzi</span></div>'+
+ '<div class="nd-art-controls"><button type="button" data-player="previous" aria-label="곡 처음으로" title="곡 처음으로"><span class="nd-art-prev" aria-hidden="true"></span></button><button type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-play" aria-hidden="true"></span></button><button type="button" data-player="next" aria-label="곡 다시 재생" title="곡 다시 재생"><span class="nd-art-next" aria-hidden="true"></span></button></div>'+
+ '<input class="nd-art-seek" aria-label="재생 위치" type="range" min="0" max="135" step="0.1" value="0" title="재생 위치">'+
+ '</div><div class="nd-art-tape" aria-hidden="true"></div>'+
+ '<button class="nd-art-wave" type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-wave-icon" aria-hidden="true"></span></button>'+
+ '<audio id="nd-main-audio" preload="none" src="nero-mine.mp3"></audio>'+
+ '</div></section>';
  root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><div class="nd-linkmenu nd-viewmenu"><button type="button" data-action="view" aria-expanded="false" aria-controls="nd-view-options">View</button><nav id="nd-view-options" class="nd-links nd-view-options" aria-label="화면 보기" hidden><button type="button" data-action="show-desktop">Show Desktop</button><button type="button" data-action="reset">Default Layout</button></nav></div><div class="nd-linkmenu"><button type="button" data-action="link" aria-expanded="false" aria-controls="nd-links">Link</button><nav id="nd-links" class="nd-links" aria-label="외부 링크" hidden><a href="https://x.com/neronothin_" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a><a href="https://www.postype.com/@remnantsadrift" target="_blank" rel="noopener noreferrer">Postype <span aria-hidden="true">↗</span></a></nav></div><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
  '<div class="nd-stage">'+
  '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b><button data-action="photos">▧ Photos</button><button data-action="today">□ Diary</button><button data-action="library">▤ Writing</button><button data-action="gallery">▧ Gallery</button><button data-action="memo">≡ Memo</button></div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
- photo('main','Photo album','nd-mainphoto',true)+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
+ mainPhoto()+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
  '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget" tabindex="0" role="group" aria-label="달력 위젯" title="클릭하거나 끌어서 이동"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
  '<img class="nd-sticker nd-stickerimg" style="left:46%;top:1%;transform:rotate(-10deg)" src="nero-stars.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:16%;top:30%;transform:rotate(-12deg)" src="nero-camera.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:90%;top:86%;transform:rotate(10deg)" src="nero-cat.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:86%;top:1%;width:45px" src="nero-rainbow.png" alt="">'+
  '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
@@ -22,7 +36,7 @@ function start(uid,sync=null){
  ].join('')+'</nav><div class="nd-toast" role="status" hidden></div><input type="file" accept="image/*" hidden>';
  const stage=root.querySelector('.nd-stage'),input=root.querySelector('input[type=file]'),launcher=root.querySelector('.nd-launcher'),note=root.querySelector('textarea');
  document.body.append(root);document.documentElement.classList.add('nd-active');
- const windows=[...stage.querySelectorAll('.nd-window')],photos=['main','a','b','c'];let z=25,selected='',toastTimer,dbPromise;
+ const windows=[...stage.querySelectorAll('.nd-window')],photos=['a','b','c'];let z=25,selected='',toastTimer,dbPromise;
  const getWindow=id=>windows.find(w=>w.dataset.window===id);
  // The desktop stage is a layout guide, not the movement limit on PC.
  const pc=()=>!matchMedia('(max-width:650px)').matches;
@@ -186,31 +200,60 @@ function start(uid,sync=null){
   wrapper.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrapper.contains(e.relatedTarget))set(false)});
  }
  linkMenu.addEventListener('click',e=>{if(e.target.closest('a'))setLinks(false)});
- function showDesktop(){windows.forEach(w=>w.hidden=true);launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function showDesktop(){windows.forEach(w=>{if(w.dataset.window!=='main')w.hidden=true});launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
  function action(id){if(id!=='apps')launcher.hidden=true;
  if(id==='link'){setView(false);setLinks(links.hidden);return}
  if(id==='view'){setLinks(false);setView(viewOptions.hidden);return}
  setLinks(false);setView(false);
  if(id==='show-desktop'){showDesktop();return}
  if(id==='files'||id==='note'||id==='calendar-widget'){show(id);return}
- if(id==='photos'){photos.forEach(show);return}
+ if(id==='photos'){show('main');photos.forEach(show);return}
  if(id==='apps'){launcher.hidden=!launcher.hidden;return}
  if(id==='reset'){reset();return}
- if(id==='logout'){if(preview){tell('로그인 후 화면 미리보기');return}document.getElementById('logout')?.click();return}
+ if(id==='logout'){audio.pause();if(preview){tell('로그인 후 화면 미리보기');return}document.getElementById('logout')?.click();return}
  if(preview){tell((allApps.find(a=>a[0]===id)?.[1]||id)+' · 실제 사이트에서 열리는 앱');return}
  if(!allApps.some(a=>a[0]===id))return;
  if(id==='library')window.dispatchEvent(new Event('nero-library-home'));window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:id}));
  }
+ // The supplied audio is a local static file, not an embedded website or external player.
+ const audio=root.querySelector('#nd-main-audio'),seek=root.querySelector('.nd-art-seek');
+ const musicButtons=[...root.querySelectorAll('[data-player="toggle"]')];
+ let pendingSeek=null,metadataRequested=false;
+ function paintPlayer(){
+  const playing=!audio.paused&&!audio.ended;
+  musicButtons.forEach(b=>{b.setAttribute('aria-pressed',String(playing));b.setAttribute('aria-label',playing?'일시정지':'재생');b.title=playing?'일시정지':'재생'});
+  const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:Number(seek.max);
+  if(duration)seek.max=String(duration);if(pendingSeek===null)seek.value=String(audio.currentTime||0);
+  seek.style.setProperty('--nd-progress',Math.min(100,Number(seek.value)/duration*100)+'%');
+ }
+ function playSong(){audio.play().catch(()=>{paintPlayer();tell('음원 재생에 실패했어요. 파일 업로드를 확인해 주세요.')})}
+ function playerAction(command){
+  if(command==='toggle'){if(audio.paused||audio.ended)playSong();else audio.pause()}
+  else if(command==='previous'){pendingSeek=null;try{audio.currentTime=0}catch{}paintPlayer()}
+  else if(command==='next'){pendingSeek=null;try{audio.currentTime=0}catch{}playSong()}
+ }
+ seek.addEventListener('input',()=>{
+  const value=Number(seek.value);
+  if(audio.readyState>0){pendingSeek=null;audio.currentTime=value}
+  else{pendingSeek=value;if(!metadataRequested){metadataRequested=true;audio.preload='metadata';audio.load()}}
+  seek.style.setProperty('--nd-progress',(Number(seek.value)/Number(seek.max)*100)+'%');
+ });
+ audio.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){audio.currentTime=Math.min(pendingSeek,audio.duration);pendingSeek=null}paintPlayer()});
+ for(const ev of ['play','pause','ended','timeupdate','durationchange','seeked'])audio.addEventListener(ev,paintPlayer);
+ audio.addEventListener('error',()=>{paintPlayer();tell('음원 파일을 불러오지 못했어요.')});
+ window.addEventListener('pagehide',()=>audio.pause());
+ paintPlayer();
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
+ if(button.dataset.player){playerAction(button.dataset.player);return}
  if(button.hasAttribute('data-close')){button.closest('.nd-window').hidden=true;return}
  if(button.dataset.pick){selected=button.dataset.pick;input.value='';input.click();return}
- if(button.dataset.remove){const id=button.dataset.remove;if(!urls.has(id))return; if(confirm('이 사진을 삭제할까요?'))localChange(id,null).catch(()=>tell('사진 삭제에 실패했어요.'));return}
+ if(button.dataset.remove){const id=button.dataset.remove;if(!photos.includes(id)||!urls.has(id))return; if(confirm('이 사진을 삭제할까요?'))localChange(id,null).catch(()=>tell('사진 삭제에 실패했어요.'));return}
  if(button.dataset.action)action(button.dataset.action);
  });
  input.addEventListener('change',async()=>{const f=input.files?.[0],id=selected;if(!f||!photos.includes(id))return;if(!f.type.startsWith('image/')){tell('이미지 파일을 선택해 주세요.');return}if(f.size>25*1024*1024){tell('25MB 이하 이미지를 선택해 주세요.');return}
  const test=new Image(),url=URL.createObjectURL(f);test.src=url;try{await test.decode();await localChange(id,f)}catch{tell('사진을 열거나 브라우저에 저장하지 못했어요.')}finally{URL.revokeObjectURL(url)}
  });
- windows.forEach(w=>{const h=w.querySelector('.nd-title');if(!h)return;w.addEventListener('pointerdown',()=>focus(w));h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();h.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop;
+ windows.forEach(w=>{const h=w.querySelector('.nd-title');if(!h)return;w.addEventListener('pointerdown',()=>focus(w));if(w.dataset.window==='main')return;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();h.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop;
  const move=e=>{w.style.left=Math.max(0,Math.min(stage.clientWidth-w.offsetWidth,l+e.clientX-x))+'px';w.style.top=Math.max(0,Math.min(dragHeight()-w.offsetHeight,t+e.clientY-y))+'px'};
  const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)
  });});
