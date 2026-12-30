@@ -296,3 +296,102 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
  #nd-desktop .nd-sidebar>button{gap:4px}
  #nd-desktop .nd-sidebar-folder{flex-basis:12px;width:12px;height:8px}
 }
+
+/* Dock minis — keep the original six glossy backgrounds, replace the old
+   text glyphs with small dimensional, hand-styled objects. */
+#nd-desktop .nd-dock-art{
+ display:block;position:relative;width:77%;height:77%;filter:drop-shadow(0 1.2px 1px #29435235);
+ pointer-events:none
+}
+#nd-desktop .nd-dock-art span{position:absolute;display:block;box-sizing:border-box}
+#nd-desktop .nd-dock-art-folder .nd-art-folder-back{
+ left:7%;top:19%;width:87%;height:65%;border:1px solid #568eac;border-radius:10% 9% 8% 8%;
+ background:linear-gradient(#c7f1fd,#8bc7e9)
+}
+#nd-desktop .nd-dock-art-folder .nd-art-folder-back::before{
+ content:"";position:absolute;top:-14%;left:-1px;width:45%;height:20%;
+ background:linear-gradient(#d9f5ff,#a6d6ef);border:1px solid #568eac;border-bottom:0;border-radius:4px 5px 0 0
+}
+#nd-desktop .nd-dock-art-folder .nd-art-folder-front{
+ left:7%;top:38%;width:87%;height:48%;border:1px solid #71a6c5;border-radius:4px;
+ background:linear-gradient(155deg,#f4fcff 4%,#c6eafb 45%,#95c9e7 100%);box-shadow:inset 0 1px 1px #fff9
+}
+#nd-desktop .nd-dock-art-diary .nd-art-diary-pages{
+ left:25%;top:10%;width:57%;height:80%;border:1px solid #bd8e9c;border-radius:3px 4px 4px 2px;
+ background:linear-gradient(90deg,#fff7f2 70%,#f3e1dd 70%)
+}
+#nd-desktop .nd-dock-art-diary .nd-art-diary-cover{
+ left:17%;top:7%;width:60%;height:80%;border:1px solid #b56f8c;border-radius:3px 4px 4px 2px;
+ background:linear-gradient(140deg,#ffe4ed,#d889ac);box-shadow:inset 2px 0 #bf75934a,inset 0 1px #fff9
+}
+#nd-desktop .nd-dock-art-diary .nd-art-diary-heart{
+ inset:0;display:grid;place-items:center;color:#fff9f5;font-size:clamp(11px,3.7vw,16px);
+ text-shadow:0 1px 2px #a75c82;line-height:1;padding-bottom:1px
+}
+#nd-desktop .nd-dock-art-diary .nd-art-diary-strap{
+ right:12%;top:45%;width:19%;height:15%;border:1px solid #b47891;border-radius:2px;
+ background:#f8c4d6
+}
+#nd-desktop .nd-dock-art-writing .nd-art-paper{
+ left:16%;top:8%;width:62%;height:84%;border:1px solid #c4b9a2;border-radius:3px;
+ background:linear-gradient(145deg,#fffefa,#f0e7d3);transform:rotate(-7deg);box-shadow:inset 0 1px 1px #fff
+}
+#nd-desktop .nd-dock-art-writing .nd-art-paper::before{
+ content:"";position:absolute;right:-1px;top:-1px;width:24%;height:20%;
+ background:linear-gradient(225deg,#d2c2a5 47%,#f6efd9 50%);border-radius:0 3px 0 2px
+}
+#nd-desktop .nd-dock-art-writing .nd-art-paper-lines{
+ inset:28% 13% 15% 14%;background:repeating-linear-gradient(to bottom,#9b8e747d 0 1px,transparent 1px 24%);
+}
+#nd-desktop .nd-dock-art-writing .nd-art-pen{
+ left:74%;top:17%;width:15%;height:73%;border:1px solid #8e7e63;border-radius:3px 3px 1px 1px;
+ background:linear-gradient(90deg,#c3a97e,#8b7559 52%,#c6ae86);transform:rotate(31deg);box-shadow:inset 0 1px #fff8
+}
+#nd-desktop .nd-dock-art-writing .nd-art-pen::after{
+ content:"";position:absolute;top:100%;left:0;width:100%;height:15%;background:#57504a;clip-path:polygon(0 0,100% 0,50% 100%)
+}
+#nd-desktop .nd-dock-art-memo .nd-art-memo-pad{
+ left:18%;top:13%;width:65%;height:75%;border:1px solid #bd9b54;border-radius:3px;
+ background:linear-gradient(#fff9d9,#f3d888);box-shadow:inset 0 1px #fff,0 1px 1px #b79b5260
+}
+#nd-desktop .nd-dock-art-memo .nd-art-memo-lines{
+ inset:29% 14% 11%;background:repeating-linear-gradient(to bottom,#b298536f 0 1px,transparent 1px 25%)
+}
+#nd-desktop .nd-dock-art-memo .nd-art-memo-rings{
+ left:24%;top:6%;width:53%;height:17%;
+ background:repeating-linear-gradient(90deg,#9f8a53 0 12%,#d4bc76 12% 19%,transparent 19% 32%);
+ border-radius:2px
+}
+#nd-desktop .nd-dock-art-camera .nd-art-camera-body{
+ left:4%;top:30%;width:92%;height:55%;border:1px solid #778598;border-radius:5px;
+ background:linear-gradient(#fff9ff,#d8dce9 48%,#aebacb 49%,#e4e8f2);box-shadow:inset 0 1px #fff
+}
+#nd-desktop .nd-dock-art-camera .nd-art-camera-shutter{
+ left:16%;top:22%;width:20%;height:11%;border:1px solid #8491a3;border-radius:2px 2px 0 0;background:#e4e7f0
+}
+#nd-desktop .nd-dock-art-camera .nd-art-camera-flash{
+ top:37%;right:12%;width:17%;height:12%;border:1px solid #93a0b0;border-radius:1px;background:#effaff
+}
+#nd-desktop .nd-dock-art-camera .nd-art-camera-lens{
+ left:28%;top:37%;width:40%;aspect-ratio:1;border:1px solid #66788d;border-radius:50%;
+ background:radial-gradient(circle at 36% 32%,#d4edfb 0 11%,#7087b2 12% 25%,#364b6a 26% 44%,#a3b2c5 45% 58%,#f3f4f8 59% 73%,#6f8499 74%);
+ box-shadow:0 1px 2px #1f30485c
+}
+#nd-desktop .nd-dock-art-gallery .nd-art-photo-back{
+ left:8%;top:9%;width:68%;height:75%;border:1px solid #6d94b5;border-radius:2px;
+ transform:rotate(-15deg);background:linear-gradient(#eff9ff,#c0dcf5);box-shadow:0 1px 2px #33536d44
+}
+#nd-desktop .nd-dock-art-gallery .nd-art-photo-front{
+ left:23%;top:15%;width:69%;height:75%;border:1px solid #87a9c4;border-radius:2px;
+ transform:rotate(10deg);background:linear-gradient(#fff,#e5f0fa);box-shadow:0 1px 2px #33536d66
+}
+#nd-desktop .nd-dock-art-gallery .nd-art-photo-scene{
+ inset:9% 9% 22%;overflow:hidden;border-radius:1px;background:linear-gradient(#a6d8fa,#e3f1f9)
+}
+#nd-desktop .nd-dock-art-gallery .nd-art-photo-scene::before{
+ content:"";position:absolute;width:23%;aspect-ratio:1;right:10%;top:13%;border-radius:50%;background:#fff5c6
+}
+#nd-desktop .nd-dock-art-gallery .nd-art-photo-scene::after{
+ content:"";position:absolute;inset:20% 0 0;background:linear-gradient(120deg,#6d9e9a,#9cc1b4);
+ clip-path:polygon(0 79%,32% 11%,53% 53%,70% 28%,100% 79%,100% 100%,0 100%)
+}

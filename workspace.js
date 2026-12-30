@@ -23,7 +23,7 @@ function syncMaxButton(w){
  const b=w.querySelector(':scope > h2 .nd-maximize');
  if(!b)return;
  const maximized=w.classList.contains('maximized'),label=maximized?'창 크기 복원':'최대화';
- b.textContent=maximized?'❐':'□';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(maximized));
+ b.textContent='□';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(maximized));
 }
 function close(w){w.hidden=true;w.classList.remove('maximized');delete w.dataset.opened;syncMaxButton(w)}
 function toggle(w){if(mobile())return;w.classList.toggle('maximized');syncMaxButton(w);clamp(w);focus(w)}
@@ -41,13 +41,10 @@ function drag(h,onStart,onMove){
 for(const w of windows){
  const h=w.querySelector('h2');h.querySelector('button')?.remove();
  const controls=document.createElement('span');controls.className='window-controls';
- const desktopBack=document.createElement('button');desktopBack.type='button';desktopBack.className='nd-desktop-back';desktopBack.textContent='← 뒤로';desktopBack.title='바탕화면으로 돌아가기';desktopBack.setAttribute('aria-label',desktopBack.title);
- desktopBack.onclick=()=>window.dispatchEvent(new Event('nero-desktop-minimize'));
- // Keep the original three controls first so existing mobile nth-child rules stay intact.
+ // Use the same three controls in both normal and maximized windows.
  for(const [label,title,cls,fn] of [['_','최소화','nd-minimize',()=>w.hidden=true],['□','최대화','nd-maximize',()=>toggle(w)],['×','닫기','nd-close',()=>close(w)]]){
   const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b);
  }
- controls.append(desktopBack);
  h.append(controls);syncMaxButton(w);w.addEventListener('pointerdown',()=>focus(w));
  h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))toggle(w)});
  drag(h,()=>w.classList.contains('maximized')?null:{x:w.offsetLeft,y:w.offsetTop},(s,x,y)=>{w.style.left=s.x+x+'px';w.style.top=s.y+y+'px';clamp(w)});

@@ -7,7 +7,15 @@ function start(uid,sync=null){
  const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['memo','메모장']];
  const allApps=[...folderItems,['neroIntro','자기소개']];
  const sidebarItems=[['photos','Photos'],['today','Diary'],['library','Writing'],['gallery','Gallery'],['memo','Memo']];
- const tile=(id,label,glyph,color,ink)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+';--ink:'+ink+'">'+glyph+'</span></button>';
+ const dockArt={
+  folder:'<span class="nd-art-folder-back"></span><span class="nd-art-folder-front"></span>',
+  diary:'<span class="nd-art-diary-pages"></span><span class="nd-art-diary-cover"><span class="nd-art-diary-heart">♥</span></span><span class="nd-art-diary-strap"></span>',
+  writing:'<span class="nd-art-paper"><span class="nd-art-paper-lines"></span></span><span class="nd-art-pen"></span>',
+  memo:'<span class="nd-art-memo-pad"><span class="nd-art-memo-lines"></span></span><span class="nd-art-memo-rings"></span>',
+  camera:'<span class="nd-art-camera-body"></span><span class="nd-art-camera-shutter"></span><span class="nd-art-camera-flash"></span><span class="nd-art-camera-lens"></span>',
+  gallery:'<span class="nd-art-photo-back"></span><span class="nd-art-photo-front"><span class="nd-art-photo-scene"></span></span>'
+ };
+ const tile=(id,label,art,color)=>'<button type="button" data-action="'+id+'" aria-label="'+label+'"><span class="nd-tile" style="--tile:'+color+'"><span class="nd-dock-art nd-dock-art-'+art+'" aria-hidden="true">'+dockArt[art]+'</span></span></button>';
  const header=title=>'<div class="nd-title"><span>'+title+'</span><span class="nd-controls"><button type="button" data-close aria-label="창 닫기">×</button></span></div>';
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
  const mainPhoto=()=>'<section class="nd-window nd-mainphoto nd-main-fixed" data-window="main"><div class="nd-title"><span>Photo album</span></div><div class="nd-main-art">'+
@@ -34,7 +42,7 @@ function start(uid,sync=null){
  '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
  '<div class="nd-launcher" hidden>'+allApps.map(([id,label])=>'<button data-action="'+id+'">'+label+'</button>').join('')+'</div>'+
  '<nav class="nd-dock" aria-label="앱 독">'+[
- tile('files','폴더','▰','linear-gradient(#ace7fa,#469cc9)','#fff'),tile('today','다이어리','♡','linear-gradient(#ffd7e3,#e38da7)','#fff'),tile('library','글','▤','linear-gradient(#fffdf8,#e4d9c3)','#826b5a'),tile('memo','메모장','≡','linear-gradient(#ffe7a3,#fff8df)','#947347'),tile('photos','사진창','✿','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)','#fff'),tile('gallery','참고사진','▧','linear-gradient(#a2d3fd,#6a9ac7)','#fff')
+ tile('files','폴더','folder','linear-gradient(#ace7fa,#469cc9)'),tile('today','다이어리','diary','linear-gradient(#ffd7e3,#e38da7)'),tile('library','글','writing','linear-gradient(#fffdf8,#e4d9c3)'),tile('memo','메모장','memo','linear-gradient(#ffe7a3,#fff8df)'),tile('photos','사진창 (스냅샷)','camera','conic-gradient(#ec9eb1,#f1cd81,#9acb9d,#a0c9ed,#c0a6e0,#ec9eb1)'),tile('gallery','참고사진','gallery','linear-gradient(#a2d3fd,#6a9ac7)')
  ].join('')+'</nav><div class="nd-toast" role="status" hidden></div><input type="file" accept="image/*" hidden>';
  const stage=root.querySelector('.nd-stage'),input=root.querySelector('input[type=file]'),launcher=root.querySelector('.nd-launcher'),note=root.querySelector('textarea');
  document.body.append(root);document.documentElement.classList.add('nd-active');
