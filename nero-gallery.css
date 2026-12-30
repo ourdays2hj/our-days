@@ -13,13 +13,19 @@
 #gallery #galleryForm{flex:none}
 #gallery #galleryForm input{width:100%;min-width:0;font-size:14px;padding:9px 11px}
 #gallery #galleryForm label,#gallery #galleryPostForm label{color:#60717e;font-size:12px;font-weight:600}
-#gallery .ng-thread-card{padding:20px 0 23px;border-bottom:1px solid #e9edf0;min-width:0}
-#gallery button.ng-thread-title{
- display:block;text-align:left;max-width:100%;padding:0;margin:0 0 3px;border:0;border-radius:0;background:transparent;
- color:#283a48;font-size:20px;line-height:1.4;font-weight:700;white-space:normal;overflow-wrap:anywhere;box-shadow:none
+#gallery .ng-thread-card{padding:0;border-bottom:1px solid #e9edf0;min-width:0}
+#gallery button.ng-thread-title,#gallery .ng-legacy-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;width:100%;max-width:100%;
+ padding:17px 3px;margin:0;border:0;border-radius:0;background:transparent;color:#283a48;
+ font-size:18px;line-height:1.45;font-weight:650;white-space:normal;overflow-wrap:anywhere;box-shadow:none;cursor:pointer
 }
-#gallery button.ng-thread-title:not(:disabled):hover{color:#527f9a;text-decoration:underline;text-underline-offset:4px}
-#gallery .ng-thread-count{font-size:12px;color:#87929b;margin-bottom:12px}
+#gallery button.ng-thread-title::after,#gallery .ng-legacy-heading::after{
+ content:"";display:block;flex:none;width:7px;height:7px;border-top:1.5px solid #90a4b0;border-right:1.5px solid #90a4b0;transform:rotate(45deg);margin-right:4px
+}
+#gallery button.ng-thread-title:not(:disabled):hover,#gallery .ng-legacy-heading:hover{color:#527f9a;background:#f6f9fa}
+#gallery .ng-legacy-heading{list-style:none}
+#gallery .ng-legacy-heading::-webkit-details-marker{display:none}
+#gallery .ng-legacy[open] .ng-legacy-heading::after{transform:rotate(135deg)}
 #gallery .ng-thread-head{padding:23px 0 21px;border-bottom:1px solid #e5eaed}
 #gallery .ng-thread-head>h1{font-size:25px;color:#26333d;font-weight:750;line-height:1.4;letter-spacing:-.6px;margin:12px 0 15px;overflow-wrap:anywhere;white-space:normal}
 #gallery .ng-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -74,7 +80,8 @@
 #gallery #galleryPostStatus{flex:1;font-size:11px;color:#667d8d;overflow-wrap:anywhere}
 #gallery .gallery-form-actions button{flex:none}
 #gallery .ng-empty{color:#8998a2;font-size:13px;text-align:center;padding:30px 12px;margin:0}
-#gallery .ng-legacy{margin:22px 0}
+#gallery .ng-legacy{margin:0;border-bottom:1px solid #e9edf0}
+#gallery .ng-legacy[open]{padding-bottom:12px}
 #gallery .ng-legacy h3{font-size:15px;color:#526b7a;margin:0 0 10px}
 #gallery .ng-legacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #gallery .ng-legacy-cell{min-width:0}
@@ -107,8 +114,8 @@ dialog.ng-edit-dialog .ng-edit-controls{display:flex;gap:8px;justify-content:fle
  #gallery #galleryScroll{padding:0 12px 18px}
  #gallery .ng-thread-head{padding:17px 0}
  #gallery .ng-thread-head>h1{font-size:22px}
- #gallery .ng-thread-card{padding:15px 0 17px}
- #gallery button.ng-thread-title{font-size:18px}
+ #gallery .ng-thread-card{padding:0}
+ #gallery button.ng-thread-title,#gallery .ng-legacy-heading{font-size:16px;padding:16px 3px}
  #gallery .ng-post{grid-template-columns:29px minmax(0,1fr);gap:8px;padding:16px 0}
  #gallery .ng-avatar{width:29px;height:29px;flex-basis:29px}
  #gallery .ng-avatar img{width:20px;height:20px}

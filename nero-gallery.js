@@ -220,10 +220,7 @@ export function mountGalleryThreads(api){
  function threadCard(thread){
   const node=create('article','ng-thread-card');
   const title=click(thread.title,()=>openThread(thread.row.id),'ng-thread-title');
-  const counts=thread.posts.reduce((n,p)=>n+p.photos.length,0);
-  node.append(title,create('div','ng-thread-count',thread.posts.length+'개 게시물 · 사진 '+counts+'장'));
-  const first=thread.posts.find(p=>p.photos.length);
-  if(first)node.append(photoRail(first.photos.map(p=>p.row)));
+  node.append(title); // Only the title is visible until the thread is opened.
   return node;
  }
  function detail(thread){
@@ -248,7 +245,7 @@ export function mountGalleryThreads(api){
  }
  function legacyBlock(rows,heading){
   if(!rows.length)return null;
-  const section=create('section','ng-legacy');section.append(create('h3','',heading));
+  const section=create('details','ng-legacy');section.append(create('summary','ng-legacy-heading',heading));
   const grid=create('div','ng-legacy-grid');
   rows.forEach((row,index)=>{
    const cell=create('div','ng-legacy-cell'),button=click('',()=>showViewer(rows,index),'ng-legacy-photo'),im=create('img');im.src=row.image;im.alt='기존 참고사진';im.loading='lazy';button.append(im);cell.append(button);
