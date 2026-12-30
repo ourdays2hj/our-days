@@ -38,8 +38,14 @@
  }
 }
 
-/* Identical maximize glyph across all desktop windows, independent of app fonts. */
+/* Draw one centered glyph; hide the original text even in Writing. */
 @media(min-width:651px){
- html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize{font-size:0!important;position:relative!important;box-sizing:border-box!important;flex:0 0 21px!important}
- html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize::after{content:"";display:block;width:8px;height:8px;box-sizing:border-box;border:1px solid currentColor;pointer-events:none}
+ html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize,
+ html.nd-active body>main .workspace>#library.window:not([hidden])>h2>.window-controls>button.nd-maximize{
+  color:transparent!important;font-size:0!important;position:relative!important;box-sizing:border-box!important;flex:0 0 21px!important;
+ }
+ html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize::before{content:none!important;display:none!important}
+ html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize::after{
+  content:""!important;display:block!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:8px!important;height:8px!important;box-sizing:border-box!important;border:1px solid #626a70!important;pointer-events:none;
+ }
 }
