@@ -30,7 +30,7 @@ function start(uid,sync=null,noteSync=null){
  '<div class="nd-art-controls"><button type="button" data-player="previous" aria-label="이전 곡" title="이전 곡"><span class="nd-art-prev" aria-hidden="true"></span></button><button type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-play" aria-hidden="true"></span></button><button type="button" data-player="next" aria-label="다음 곡" title="다음 곡"><span class="nd-art-next" aria-hidden="true"></span></button></div>'+
  '<input class="nd-art-seek" aria-label="재생 위치" type="range" min="0" max="135" step="0.1" value="0" title="재생 위치">'+
  '</div><div class="nd-art-tape" aria-hidden="true"></div>'+
- '<div class="nd-art-wave nd-art-ecg" aria-hidden="true"><svg viewBox="73 615 339 154" preserveAspectRatio="none" focusable="false"><defs><clipPath id="nd-ecg-clip"><rect x="105" y="652" width="275" height="78" rx="15"/></clipPath><linearGradient id="nd-ecg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2dafa"/><stop offset="1" stop-color="#cadaf5"/></linearGradient></defs><path d="M 122 654 L 347 626 Q 386 621 399 662 Q 409 707 370 724 L 134 755 Q 92 761 84 719 Q 73 673 122 654 Z" fill="url(#nd-ecg-fill)"/><g transform="rotate(-6 242 691)" clip-path="url(#nd-ecg-clip)"><path class="nd-ecg-trace" d="M 5 691 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5" vector-effect="non-scaling-stroke"/></g></svg></div>'+
+ '<div class="nd-art-wave nd-art-ecg" aria-hidden="true"><svg viewBox="73 615 339 154" preserveAspectRatio="none" focusable="false"><defs><clipPath id="nd-ecg-clip"><rect x="105" y="652" width="275" height="78" rx="15"/></clipPath><linearGradient id="nd-ecg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2dafa"/><stop offset="1" stop-color="#cadaf5"/></linearGradient></defs><path d="M 122 654 L 347 626 Q 386 621 399 662 Q 409 707 370 724 L 134 755 Q 92 761 84 719 Q 73 673 122 654 Z" fill="url(#nd-ecg-fill)"/><g transform="rotate(-6 242 691)" clip-path="url(#nd-ecg-clip)"><path class="nd-ecg-trace nd-ecg-left" d="M 102 691 H 122 Q 128 682 134 691 H 143 L 148 700 L 155 661 L 162 720 L 169 691 H 178 Q 190 681 199 691 H 231" vector-effect="non-scaling-stroke"/><path class="nd-ecg-trace nd-ecg-right" d="M 253 691 H 275 Q 282 685 288 691 H 295 L 300 699 L 307 669 L 314 712 L 321 691 H 331 Q 340 683 350 691 H 382" vector-effect="non-scaling-stroke"/><path class="nd-ecg-heart" d="M242 711 C236 706 216 694 216 681 C216 665 234 661 242 675 C250 661 268 665 268 681 C268 694 248 706 242 711 Z" /></g></svg></div>'+
  '<audio id="nd-main-audio" preload="none" src="nero-mine.mp3"></audio>'+
  '</div></section>';
  root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><div class="nd-linkmenu nd-viewmenu"><button type="button" data-action="view" aria-expanded="false" aria-controls="nd-view-options">View</button><nav id="nd-view-options" class="nd-links nd-view-options" aria-label="화면 보기" hidden><button type="button" data-action="show-desktop">Show Desktop</button><button type="button" data-action="reset">Default Layout</button></nav></div><div class="nd-linkmenu"><button type="button" data-action="link" aria-expanded="false" aria-controls="nd-links">Link</button><nav id="nd-links" class="nd-links" aria-label="외부 링크" hidden><a href="https://x.com/neronothin_" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a><a href="https://www.postype.com/@remnantsadrift" target="_blank" rel="noopener noreferrer">Postype <span aria-hidden="true">↗</span></a><a href="https://spin-spin.com/nero_2hj?v=1798609280573" target="_blank" rel="noopener noreferrer">spin-spin <span aria-hidden="true">↗</span></a></nav></div><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
@@ -351,7 +351,54 @@ function start(uid,sync=null,noteSync=null){
  ];
  const musicButtons=[...root.querySelectorAll('[data-player="toggle"]')];
  const ecg=root.querySelector('.nd-art-ecg');
- const setECG=running=>ecg.classList.toggle('nd-ecg-running',running&&!audio.paused&&!audio.ended);
+ const ecgLeft=ecg.querySelector('.nd-ecg-left'),ecgRight=ecg.querySelector('.nd-ecg-right');
+ // Change the geometry itself, rather than translating an identical waveform.
+ // Each side has its own irregular pulse duration and amplitude.
+ const range=(a,b)=>a+Math.random()*(b-a);
+ const newBeat=(offset=0)=>({elapsed:offset,period:range(.43,1.05),height:range(17,36),depth:range(.68,1),shift:range(-8,8),width:range(.76,1.18),minor:range(3,10)});
+ const beats=[newBeat(.16),newBeat(.39)];
+ let ecgFrame=null,ecgLast=null,ecgRunning=false;
+ const reducedECG=matchMedia('(prefers-reduced-motion: reduce)');
+ function pulseShape(beat,from,to){
+  const t=Math.min(1,beat.elapsed/beat.period);
+  // A sharp systolic peak, a fast downward deflection and soft recovery.
+  const envelope=Math.pow(Math.sin(Math.PI*t),1.4);
+  const wave=beat.height*envelope;
+  const minor=beat.minor*envelope;
+  const cx=from+(to-from)*.46 + beat.shift*Math.sin(Math.PI*t);
+  const w=beat.width;
+  const n=x=>Number(x.toFixed(2));
+  return ['M',from,691,'H',n(cx-34*w),'Q',n(cx-28*w),n(691-minor),n(cx-22*w),691,
+    'H',n(cx-15*w),'L',n(cx-9*w),n(691+wave*.23),
+    'L',n(cx-2*w),n(691-wave),'L',n(cx+7*w),n(691+wave*beat.depth),
+    'L',n(cx+15*w),691,'H',n(cx+22*w),
+    'Q',n(cx+31*w),n(691-minor*1.25),n(cx+40*w),691,'H',to].join(' ');
+ }
+ function advanceBeat(beat,dt){
+  beat.elapsed+=dt;
+  if(beat.elapsed>=beat.period){
+   const rest=beat.elapsed-beat.period;Object.assign(beat,newBeat(rest));
+  }
+ }
+ function ecgTick(now){
+  ecgFrame=null;
+  if(!ecgRunning||audio.paused||audio.ended){ecgLast=null;return}
+  const dt=ecgLast===null?0:Math.min(.06,(now-ecgLast)/1000);
+  ecgLast=now;
+  const speed=reducedECG.matches ? .45 : 1;
+  advanceBeat(beats[0],dt*speed);advanceBeat(beats[1],dt*speed);
+  ecgLeft.setAttribute('d',pulseShape(beats[0],102,231));
+  ecgRight.setAttribute('d',pulseShape(beats[1],253,382));
+  ecgFrame=requestAnimationFrame(ecgTick);
+ }
+ function setECG(running){
+  const active=!!running&&!audio.paused&&!audio.ended;
+  ecg.classList.toggle('nd-ecg-running',active);
+  if(active===ecgRunning)return;
+  ecgRunning=active;ecgLast=null;
+  if(active)ecgFrame=requestAnimationFrame(ecgTick);
+  else if(ecgFrame!==null){cancelAnimationFrame(ecgFrame);ecgFrame=null}
+ }
  let currentTrack=0,pendingSeek=null,metadataRequested=false,playGeneration=0;
  function paintPlayer(){
   const playing=!audio.paused&&!audio.ended;
@@ -396,7 +443,7 @@ function start(uid,sync=null,noteSync=null){
  audio.addEventListener('seeked',()=>setECG(audio.readyState>=3));
  audio.addEventListener('ended',()=>selectTrack(currentTrack+1,true));
  audio.addEventListener('error',()=>{paintPlayer();tell('음원 파일을 불러오지 못했어요.')});
- window.addEventListener('pagehide',()=>{++playGeneration;audio.pause()});
+ window.addEventListener('pagehide',()=>{++playGeneration;setECG(false);audio.pause()});
  setTrackText();paintPlayer();
  root.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;
  if(button.dataset.player){playerAction(button.dataset.player);return}
