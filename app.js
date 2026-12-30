@@ -344,12 +344,12 @@ async function sendReply(kind,x,text,images=[]){
  await batch.commit();
 }
 function engagement(kind,x,toggle){
- const row=el('div'),btn=el('button'),heart=el(kind==='library'?'span':'img'),num=el('span'),comments=el('span');
+ const row=el('div'),btn=el('button'),heart=el('span'),num=el('span'),comments=el('span');
  row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0';
- btn.style.cssText='display:inline-flex;align-items:center;gap:5px;padding:3px 7px';if(kind==='library'){btn.className='nw-like-button';btn.setAttribute('aria-pressed','false');heart.className='nw-heart';heart.setAttribute('aria-hidden','true');num.className='nw-like-count'}else{heart.src='pet-heart.png';heart.alt='';heart.style.cssText='width:16px;height:16px;object-fit:contain;image-rendering:pixelated';}btn.append(heart,num);row.append(btn);if(!toggle)row.append(comments);
+ btn.style.cssText='display:inline-flex;align-items:center;gap:5px;padding:3px 7px';btn.className='nw-like-button';btn.setAttribute('aria-pressed','false');heart.className='nw-heart';heart.setAttribute('aria-hidden','true');num.className='nw-like-count';btn.append(heart,num);row.append(btn);if(!toggle)row.append(comments);
  num.textContent='…';btn.disabled=true;let liked=false,busy=false,loaded=false;
  const likes=collection(db,kind,x.id,'likes'),mine=doc(likes,user.uid);
- const stop1=onSnapshot(likes,s=>{liked=s.docs.some(d=>d.id===user.uid);loaded=true;num.textContent=String(s.size);if(kind==='library'){btn.style.backgroundColor='';btn.setAttribute('aria-label',(liked?'좋아요 취소':'좋아요')+' '+s.size)}else{heart.style.opacity=liked?'1':'.45';btn.style.backgroundColor=liked?'#ead2df':'';}btn.setAttribute('aria-pressed',String(liked));btn.title=liked?'좋아요 취소':'좋아요';btn.disabled=busy},()=>{btn.disabled=true;num.textContent='!'});
+ const stop1=onSnapshot(likes,s=>{liked=s.docs.some(d=>d.id===user.uid);loaded=true;num.textContent=String(s.size);btn.setAttribute('aria-label',(liked?'좋아요 취소':'좋아요')+' '+s.size);btn.setAttribute('aria-pressed',String(liked));btn.title=liked?'좋아요 취소':'좋아요';btn.disabled=busy},()=>{btn.disabled=true;num.textContent='!'});
  const stop2=onSnapshot(collection(db,kind,x.id,'replies'),s=>{if(toggle){toggle.textContent=kind==='library'?'댓글 '+s.size:'답글 보기 / 쓰기 ('+s.size+')';if(['today'].includes(kind))toggle.dataset.shortLabel='💬 '+s.size;}else comments.textContent='댓글 '+s.size},()=>{comments.textContent='댓글 —'});
  btn.onclick=()=>{if(!ready()||busy||!loaded)return;busy=true;btn.disabled=true;action(async()=>{try{const current=await getDoc(mine);if(current.exists()){await deleteDoc(mine);return}const batch=writeBatch(db),notice=doc(collection(db,'inboxes',x.uid,'items'));batch.set(mine,{...base(),eventId:notice.id});if(x.uid!==user.uid)batch.set(notice,{type:'like',sender:user.uid,nickname:profile.nickname,avatar:profile.avatar,kind,postId:x.id,createdAt:serverTimestamp(),read:false});await batch.commit();}finally{busy=false;btn.disabled=!loaded}})};
  watchEngagement(row,()=>{stop1();stop2()});return row;

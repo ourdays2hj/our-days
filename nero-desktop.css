@@ -148,7 +148,7 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
 #nd-desktop .nd-smallcal:focus-visible{outline:2px solid #729cbd;outline-offset:2px}
 #nd-desktop #nd-time{font:inherit;white-space:nowrap}
 @media(max-width:650px){
- #nd-desktop .nd-smallcal{display:flex;left:3%;top:49%;width:145px;min-width:0;z-index:22}
+ #nd-desktop .nd-smallcal{display:flex;left:3%;top:49%;width:145px;min-width:0;z-index:3}
  /* Full-screen application windows stay above the desktop on small screens. */
  html.nd-active body>main .workspace>.window:not([hidden]){z-index:100000!important}
  #reader[open]{z-index:100001!important}
