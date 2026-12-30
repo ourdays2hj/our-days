@@ -1,3 +1,4 @@
+import {mountGalleryThreads,encodeGalleryRecord,decodeGalleryRecord} from './nero-gallery.js?v=thread1';
 import {mountDiary} from './diary.js?v=clean1';
 import {mountMemo} from './memo.js?v=1';
 import {mountIntro,INTRO_RECORD_ID} from './nero-intro.js?v=1';
@@ -22,33 +23,39 @@ function author(x){const b=el('b');b.append(avatarNode(x.avatar),document.create
 function clean(html){const t=document.createElement('template');t.innerHTML=html;const allowed=new Set('P DIV BR B STRONG I EM U S STRIKE FONT SPAN H1 H2 H3 BLOCKQUOTE HR UL OL LI TABLE TBODY THEAD TR TD TH A IMG'.split(' '));for(const e of [...t.content.querySelectorAll('*')]){if(!allowed.has(e.tagName)){e.remove();continue}for(const a of [...e.attributes]){if(!['style','color','face','size','href','src','alt','align'].includes(a.name)&&!(a.name==='class'&&e.tagName==='P'&&a.value==='nero-normalized'))e.removeAttribute(a.name)}if(e.hasAttribute('style')){const s=e.style,keep={};for(const k of ['color','backgroundColor','fontSize','fontFamily','fontWeight','fontStyle','textDecoration','textAlign','marginLeft'])if(s[k]&&!/url|expression/i.test(s[k]))keep[k]=s[k];if(e.tagName==='IMG'){if(/^(?:100|[1-9][0-9]?)%$/.test(s.width))keep.width=s.width;if(s.display==='block')keep.display='block';for(const k of ['marginLeft','marginRight'])if(['auto','0px'].includes(s[k]))keep[k]=s[k];keep.height='auto'}e.removeAttribute('style');Object.assign(e.style,keep)}if(e.tagName==='A'&&!/^https?:\/\//i.test(e.getAttribute('href')||''))e.removeAttribute('href');if(e.tagName==='IMG'&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(e.getAttribute('src')||''))e.remove()}return t.innerHTML}function appendTags(p,x){const tags=String(x.tags||'').split(/[,\n]+/).map(t=>t.trim().replace(/^#+/, '')).filter(Boolean);if(!tags.length)return;const row=el('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:10px 0';for(const tag of tags){const chip=el('span','#'+tag);chip.style.cssText='background:#eeedf4;color:#30396e;padding:3px 7px;font-size:12px;overflow-wrap:anywhere';row.append(chip)}p.append(row)}function stamp(x){return x.createdAt?.toDate().toLocaleString('ko-KR')||''}function renderPost(kind,x,full=false){const p=el('div');p.className='post';if(!full&&kind==='gallery'){p.className='gallery-cell';const b=el('button');b.className='gallery-tile';b.type='button';b.setAttribute('aria-label',x.text||'사진 확대');const im=el('img');im.src=x.image;im.alt=x.text||'참고사진';im.loading='lazy';b.append(im);b.onclick=()=>detail(kind,x);p.append(b);return p}if(!full&&kind==='library'){const b=el('button',x.title||'제목 없음');b.className='story-title';b.onclick=()=>detail(kind,x);if(x.series){const label=el('span',seriesTitle(x.series));label.className='nw-series-name';p.append(label)}p.append(b);if(x.subtitle){const sub=el('div',x.subtitle);sub.className='nw-subtitle';p.append(sub)}p.append(el('small',x.nickname+' · '+stamp(x)),el('p',String(x.text||'').slice(0,120)+(String(x.text||'').length>120?'…':'')));appendTags(p,x);const bar=el('div'),toggle=logButton('댓글',()=>detail(kind,x));toggle.classList.add('nw-reply-toggle');bar.className='talk-actions';bar.append(engagement(kind,x,toggle),toggle);const owner=el('div');owner.className='talk-owner-actions';controls(owner,kind,x,doc(db,kind,x.id),true);p.classList.add('community-post');p.append(bar,owner);return p}if(kind==='library'&&full){p.classList.add('nw-story-detail');if(x.series){const label=el('span',seriesTitle(x.series));label.className='nw-series-name';p.append(label)}}if(x.title||kind==='library')p.append(el('h3',x.title||'제목 없음'));if(kind==='library'&&x.subtitle){const sub=el('p',x.subtitle);sub.className='nw-subtitle';p.append(sub)}if(['today'].includes(kind)){p.classList.add('social-post');const head=el('div'),meta=el('div');head.className='social-head';meta.className='social-meta';meta.append(author(x),el('small',stamp(x)));head.append(meta);socialMenu(head,kind,x,doc(db,kind,x.id));p.append(head)}else p.append(author(x),el('small','　'+stamp(x)));if(kind==='library'&&x.html){const frame=el('iframe');frame.setAttribute('sandbox','allow-same-origin allow-scripts allow-presentation');frame.title='본문';frame.style.cssText='width:100%;height:240px;border:0;background:#fff';fitLibraryFrame(frame);frame.srcdoc=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; frame-src https://www.youtube.com; img-src data:; style-src 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'"><style>html,body{margin:0}@font-face{font-family:Pretendard;src:url("nero-pretendard-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}  .nero-prose{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.86;font-weight:400;letter-spacing:0;word-spacing:0;color:#272a30;font-kerning:normal;font-variant-ligatures:none;text-align:left;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;tab-size:4} .nero-prose>p,.nero-prose>div{margin:0 0 1.06em;padding:0;min-height:1.86em} .nero-prose>p:last-child,.nero-prose>div:last-child{margin-bottom:0} .nero-prose img{max-width:100%;height:auto} .nero-prose table{max-width:100%;border-collapse:collapse} .nero-prose td,.nero-prose th{border:1px solid #d7dfe3;padding:8px} .nero-prose blockquote{border-left:3px solid #a1b8c9;margin-left:0;padding-left:18px;color:#626e77} .nero-prose pre{white-space:pre-wrap} .nero-prose>p.nero-normalized{margin:0 0 1.06em!important;padding:0!important;min-height:1.86em}.nero-prose>p.nero-normalized:last-child{margin-bottom:0!important} .nero-prose font[size="3"]{font-size:1em} @media(max-width:650px){.nero-prose{font-size:16px;line-height:1.75;color:#303236}.nero-prose>p,.nero-prose>div,.nero-prose>p.nero-normalized{min-height:1.75em;margin-bottom:1em!important}.nero-prose>p:last-child,.nero-prose>div:last-child,.nero-prose>p.nero-normalized:last-child{margin-bottom:0!important}} </style><body class="nero-prose">`+clean(x.html);p.append(frame)}else{const body=el(kind==='library'?'div':'p',kind==='library'?undefined:x.text||'');if(kind==='library'){body.className='nw-plain-body nero-prose';for(const line of String(x.text||'').split(/\r?\n/)){const para=el('p',line||undefined);if(!line)para.append(el('br'));body.append(para)}embedLibraryVideos(body)}p.append(body)}if(kind==='library')appendTags(p,x);if(['today'].includes(kind))appendReplyPhotos(p,x);else if(galleryImageOK(x.image)){const im=el('img');im.src=x.image;p.append(im)}const replies=el('div'),toggle=el('button',kind==='library'?'댓글':'답글 보기 / 쓰기');if(kind==='library'){replies.classList.add('nw-replies');toggle.classList.add('nw-reply-toggle')}let unsub;toggle.onclick=()=>{if(unsub){unsub();unsub=null;replies.replaceChildren();return}const list=el('div'),input=el('textarea'),send=el('button',kind==='library'?'등록':'Reply ♡');if(kind==='library')send.className='nw-send';input.maxLength=2000;input.placeholder=kind==='library'?'댓글을 남겨 주세요.':'답글을 남겨 주세요 ♡';replies.append(list,input);const picker=['today','library'].includes(kind)?photoPicker(replies):null;replies.append(send);send.onclick=()=>{if(picker?.busy||send.disabled)return;const text=input.value.trim(),images=picker?.photos||[];if(ready()&&(text||images.length)){send.disabled=true;action(async()=>{try{await sendReply(kind,x,text,images);input.value='';picker?.clear()}finally{send.disabled=false}})}};unsub=onSnapshot(query(collection(db,kind,x.id,'replies'),orderBy('createdAt'),limit(500)),s=>{list.replaceChildren(...s.docs.map(d=>{const a=d.data(),r=el('div');r.append(author(a),el('small','　'+stamp(a)));const replyText=el('div',a.text);replyText.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0';r.append(replyText);if(['today','library'].includes(kind))appendReplyPhotos(r,a);r.className='reply';if(['today'].includes(kind))socialMenu(r,kind,{id:d.id,...a},d.ref);else controls(r,kind,{id:d.id,...a},d.ref);return r}))},e=>list.textContent=e.message);watchEngagement(list,()=>{unsub?.();unsub=null})};if(['today','library'].includes(kind)){p.classList.add('community-post');const bar=el('div');bar.className='talk-actions';bar.append(engagement(kind,x,toggle),toggle);p.append(bar,replies);if(!['today'].includes(kind))controls(p,kind,x,doc(db,kind,x.id),kind==='library');const owner=el('div');owner.className='talk-owner-actions';for(const b of [...p.children].filter(n=>n.tagName==='BUTTON'))owner.append(b);if(owner.childElementCount)p.append(owner);replies.classList.add('talk-replies'); }else{p.append(engagement(kind,x,toggle),toggle,replies);controls(p,kind,x,doc(db,kind,x.id),kind==='library');}if(full&&kind!=='library'){$('reader').addEventListener('close',()=>{unsub?.()},{once:true});toggle.click()}return p}
 let readerText='';function openFile(title,text,floating=false){$('reader').classList.remove('gallery-reader');$('download').hidden=false;$('readerActions').replaceChildren();$('readerTitle').textContent=title;$('readerBody').textContent=readerText=text;const r=$('reader');r.classList.toggle('floating-reader',floating);if(r.open){if(floating){window.readerWindowReset?.()}}else if(floating){r.show();window.readerWindowReset?.()}else r.showModal()}$('download').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([readerText],{type:'text/plain'}));a.download='story.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 function logButton(t,fn){const b=el('button',t);b.type='button';b.onclick=fn;return b}
-const galleryFeed=$('galleryFeed'),galleryForm=$('galleryForm');
-let galleryRows=[];
-function drawGallery(){
- const rows=galleryRows.filter(x=>galleryImageOK(x.image));
- if($('gallerySort').value==='oldest')rows.reverse();
- $('galleryTotal').textContent='사진 '+rows.length+'장';
- galleryFeed.replaceChildren(...rows.map(x=>renderPost('gallery',x)));
- if(!rows.length){const empty=el('p','아직 등록된 사진이 없어요.');empty.className='gallery-empty';galleryFeed.append(empty)}
-}
 function galleryImageOK(v){return typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)}
-function showGalleryForm(open){galleryForm.hidden=!open;$('galleryAdd').setAttribute('aria-expanded',String(open))}
-$('galleryAdd').onclick=()=>showGalleryForm(galleryForm.hidden);
-$('galleryCancel').onclick=()=>{galleryForm.reset();showGalleryForm(false)};
-$('gallerySort').onchange=drawGallery;
-galleryForm.onsubmit=async e=>{
- e.preventDefault();if(!ready())return;
- const files=[...galleryForm.querySelector('input').files],caption=galleryForm.querySelector('textarea').value.trim();
- if(!files.length||files.length>12){alert('사진은 한 번에 1~12장 선택해 주세요.');return}
- const buttons=[...galleryForm.querySelectorAll('button'),$('galleryAdd')],status=$('galleryUploadStatus');
- buttons.forEach(b=>b.disabled=true);
- try{
-  const images=[];for(const f of files){status.textContent='사진 준비 중 '+(images.length+1)+'/'+files.length;images.push(await picture(f))}
-  status.textContent='저장 중…';const batch=writeBatch(db);
-  for(const image of images)batch.set(doc(collection(db,'gallery')),{...base(),text:caption,image});
-  await batch.commit();galleryForm.reset();showGalleryForm(false);
- }catch(e){alert('사진 저장 실패: '+e.message)}finally{status.textContent='';buttons.forEach(b=>b.disabled=false)}
-};
+// Each new gallery record retains the existing permitted uid/text/image schema.
+// One photo per record keeps the original Firestore image-size limit intact.
+const galleryUI=mountGalleryThreads({
+ root:$('gallery'),avatar:avatarNode,uid:()=>user?.uid,ready,compress:picture,
+ async createThread(title){
+  const ref=doc(collection(db,'gallery'));
+  await setDoc(ref,{...base(),text:encodeGalleryRecord({kind:'thread',title}),image:''});
+  return ref.id;
+ },
+ async createPost(threadId,caption,images){
+  const root=doc(db,'gallery',threadId),post=doc(collection(db,'gallery'));
+  const photoRefs=images.map(()=>doc(collection(db,'gallery')));
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(root);
+   if(!snap.exists()||snap.data().uid!==user.uid||decodeGalleryRecord(snap.data().text)?.kind!=='thread')throw Error('타래가 삭제되었거나 접근할 수 없어요.');
+   tx.set(post,{...base(),text:encodeGalleryRecord({kind:'post',threadId,caption}),image:''});
+   for(let index=0;index<images.length;index++)tx.set(photoRefs[index],{...base(),text:encodeGalleryRecord({kind:'photo',threadId,postId:post.id,index}),image:images[index]});
+  });
+  return post.id;
+ },
+ async edit(row,record){
+  await updateDoc(doc(db,'gallery',row.id),{text:encodeGalleryRecord(record)});
+ },
+ async remove(rows){
+  if(rows.length>490)throw Error('사진이 많은 타래예요. 게시물을 몇 개 먼저 삭제해 주세요.');
+  if(rows.some(row=>row.uid!==user.uid))throw Error('내가 등록한 게시물만 삭제할 수 있어요.');
+  const batch=writeBatch(db);
+  for(const row of rows)batch.delete(doc(db,'gallery',row.id));
+  await batch.commit();
+ },
+ error(e){console.error('Gallery:',e);alert('저장 실패: '+e.message)}
+});
 const engagementWatch=new Map();
 function watchEngagement(node,stop){engagementWatch.set(node,stop)}
 new MutationObserver(()=>{for(const [node,stop] of engagementWatch)if(!node.isConnected){stop();engagementWatch.delete(node)}}).observe(document.body,{childList:true,subtree:true});
@@ -406,7 +413,7 @@ try{
  startLibrarySeries();startDiaryCategories();
  for(const kind of ['today','gallery','library'])onSnapshot(query(collection(db,kind),orderBy('createdAt','desc')),s=>{
   const rows=s.docs.map(d=>({id:d.id,...d.data()}));
-  if(kind==='today')diaryUI.rows(rows);else if(kind==='library'){libraryRows=rows;drawLibrary()}else{galleryRows=rows;drawGallery()}
+  if(kind==='today')diaryUI.rows(rows);else if(kind==='library'){libraryRows=rows;drawLibrary()}else{galleryUI.rows(rows)}
  },e=>{console.error(kind,e);if(kind==='gallery')$('galleryTotal').textContent='사진 연결 실패';$('status').textContent=e.message});
  if(new URLSearchParams(location.search).get('open')==='library')window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:'library'}));
 }catch(e){console.error(e);$('status').textContent=e.message;if(document.documentElement.classList.contains('nd-active'))alert('연결 실패: '+e.message)}
