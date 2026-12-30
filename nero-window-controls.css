@@ -37,3 +37,9 @@
   max-width:none!important;max-height:none!important;margin:0!important
  }
 }
+
+/* Identical maximize glyph across all desktop windows, independent of app fonts. */
+@media(min-width:651px){
+ html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize{font-size:0!important;position:relative!important;box-sizing:border-box!important;flex:0 0 21px!important}
+ html.nd-active body>main .workspace>.window:not([hidden])>h2>.window-controls>button.nd-maximize::after{content:"";display:block;width:8px;height:8px;box-sizing:border-box;border:1px solid currentColor;pointer-events:none}
+}
