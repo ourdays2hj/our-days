@@ -71,10 +71,10 @@ export function mountIntro(root,sync){
  function endEdit(){editing=false;form.hidden=true;view.hidden=false;file.value='';controls();render();root.querySelector('.ni-scroll').scrollTop=0;}
  async function refresh(){
   if(editing||loading||saving)return;
-  loading=true;loaded=false;controls();message('자기소개 불러오는 중…');
+  loading=true;loaded=false;root.setAttribute('data-intro-pending','');view.hidden=true;form.hidden=true;controls();message('자기소개 불러오는 중…');
   try{
    const data=await sync.read();
-   current=normalizeIntro(data.value);revision=data.revision;loaded=true;render();message();
+   current=normalizeIntro(data.value);revision=data.revision;loaded=true;render();view.hidden=false;root.removeAttribute('data-intro-pending');message();
   }catch(e){message('불러오지 못했어요. 메인으로 돌아갔다 다시 열어 주세요. '+(e?.message||''))}
   finally{loading=false;controls()}
  }
@@ -104,6 +104,6 @@ export function mountIntro(root,sync){
  $('ni-back').onclick=()=>{window.dispatchEvent(new Event('nero-desktop-minimize'))};
  window.addEventListener('nero-desktop-open',e=>{if(e.detail===root.id)refresh()});
  window.addEventListener('beforeunload',e=>{if(editing&&(saving||photoBusy||JSON.stringify(normalizeIntro(draft()))!==JSON.stringify(current))){e.preventDefault();e.returnValue=''}});
- render();controls();
+ view.hidden=true;form.hidden=true;controls();
  return {refresh};
 }

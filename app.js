@@ -1,7 +1,7 @@
 import {mountGalleryThreads,encodeGalleryRecord,decodeGalleryRecord} from './nero-gallery.js?v=titlelist1';
 import {mountDiary} from './diary.js?v=clean1';
 import {mountMemo} from './memo.js?v=1';
-import {mountIntro,INTRO_RECORD_ID} from './nero-intro.js?v=1';
+import {mountIntro,INTRO_RECORD_ID} from './nero-intro.js?v=ready2';
 
 import {requireAccount,logout} from './auth.js?v=rosecloud1';
 import {avatarNode} from './icons.js?v=profile-order-1';

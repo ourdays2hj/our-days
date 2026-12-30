@@ -40,3 +40,10 @@ html.nd-active body>main .workspace>#neroIntro.window.maximized{position:fixed;i
  #neroIntro .ni-form{padding:20px 17px 28px}
  #neroIntro .ni-body{font-size:16px}
 }
+
+/* Never paint placeholder content or the edit form before the saved intro is ready. */
+#neroIntro [hidden]{display:none!important}
+#neroIntro[data-intro-pending] #ni-view,#neroIntro[data-intro-pending] #ni-form{display:none!important}
+#neroIntro[data-intro-pending] #ni-blog{visibility:hidden}
+#neroIntro[data-intro-pending] .ni-scroll{display:none}
+#neroIntro[data-intro-pending] .ni-status{flex:1;display:grid;place-items:center;text-align:center;background:#fff;border:0}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="nero-typography.css?v=3">
 <link rel="stylesheet" href="diary.css?v=clean1">
 <link rel="stylesheet" href="memo.css?v=1">
-<link rel="stylesheet" href="nero-intro.css?v=1">
+<link rel="stylesheet" href="nero-intro.css?v=ready2">
 <link rel="stylesheet" href="nero-window-controls.css?v=2">
 <script defer src="nero-desktop.js?v=dockmini1"></script>
 <script defer src="workspace.js?v=pcwindow2"></script>
@@ -34,11 +34,11 @@
 <div class="gallery-form-actions"><span id="galleryPostStatus" role="status"></span><button type="button" id="galleryPostCancel">취소</button><button id="galleryPostSubmit" type="submit" class="gallery-primary">게시물 추가</button></div>
 </form></div></section>
 <section class="window" id="memo" hidden><h2>Memo</h2><div id="memoApp"></div></section>
-<section class="window" id="neroIntro" hidden>
+<section class="window" id="neroIntro" data-intro-pending hidden>
 <h2>About me</h2>
 <header class="ni-bar"><button id="ni-back" type="button">← 메인</button><strong id="ni-blog">nero world</strong><button id="ni-edit" type="button" disabled>편집</button></header>
 <div class="ni-scroll">
-<article id="ni-view" class="ni-post">
+<article id="ni-view" class="ni-post" hidden>
 <div id="ni-category" class="ni-category">All aBout ••• ME</div>
 <h1 id="ni-title">그리고 우리는 폭우 속을 달렸다</h1>
 <div id="ni-avatar" class="ni-avatar" role="img" aria-label="프로필 사진"></div>
@@ -57,11 +57,11 @@
 <div class="ni-actions"><button id="ni-cancel" type="button">취소</button><button id="ni-save" type="submit">저장</button></div>
 </form>
 </div>
-<div id="ni-status" class="ni-status" role="status" hidden></div>
+<div id="ni-status" class="ni-status" role="status">자기소개 불러오는 중…</div>
 </section>
 </div></main>
 <button id="logout" hidden>로그아웃</button><p id="status" role="status" hidden></p>
 <dialog id="reader"><h2 id="readerHeading"><span id="readerTitle"></span><span id="readerControls"><button type="button" id="readerMax" aria-label="최대화 / 복원">□</button><button type="button" id="readerClose" aria-label="닫기">×</button></span></h2><article id="readerBody"></article><div id="readerActions"></div><button id="download" hidden>TXT 저장</button></dialog>
 <dialog id="nw-order-dialog" aria-labelledby="nw-order-title"><header><strong id="nw-order-title">시리즈 순서 수정</strong></header><p class="nw-order-help">끌어 놓거나 화살표를 눌러 순서를 바꿔 주세요.</p><div id="nw-order-list"></div><div id="nw-order-message" role="status"></div><footer><button id="nw-order-cancel" type="button">취소</button><button id="nw-order-save" type="button">저장</button></footer></dialog>
-<script type="module" src="app.js?v=gallery-titlelist1"></script>
+<script type="module" src="app.js?v=intro-ready2"></script>
 </body></html>
