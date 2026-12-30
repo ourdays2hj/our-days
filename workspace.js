@@ -45,6 +45,43 @@ for(const w of windows){
 window.addEventListener('nero-desktop-open',e=>open(windows.find(w=>w.id===e.detail)));
 window.addEventListener('nero-desktop-minimize',()=>{windows.forEach(w=>w.hidden=true);if(reader.open)reader.close()});
 window.addEventListener('resize',()=>windows.forEach(clamp));
+
+// Mobile title bars sit underneath the desktop menu bar. Provide an explicit
+// return-to-desktop action alongside each app's list-level create button.
+// Minimize in place: no navigation, reload or destruction of unsaved DOM.
+function addMobileBack(bar,primary){
+ if(!bar||!primary||bar.querySelector('.nd-mobile-back'))return;
+ const b=document.createElement('button');
+ b.type='button';b.className='nd-mobile-back';b.textContent='← 뒤로';
+ b.title='메인 화면으로 돌아가기';b.setAttribute('aria-label','메인 화면으로 돌아가기');
+ b.onclick=()=>window.dispatchEvent(new Event('nero-desktop-minimize'));
+ bar.insertBefore(b,primary);
+}
+const memoHost=document.getElementById('memoApp'),diaryRoot=document.getElementById('today');
+let observedDiaryHost=null;
+function syncMobileBack(){
+ const library=space.querySelector('#library .nw-top');
+ addMobileBack(library,library?.querySelector('.nw-compose'));
+ const gallery=space.querySelector('#gallery .gallery-top');
+ addMobileBack(gallery,gallery?.querySelector('#galleryAdd'));
+ const memo=memoHost?.querySelector('.m-top');
+ // Do not add a second back button to memo read/edit screens (which have
+ // their own list button and unsaved-change confirmation).
+ if(memo?.querySelector('strong')?.textContent==='내 메모장')addMobileBack(memo,memo.querySelector('.m-primary'));
+ const diaryHost=diaryRoot?.querySelector('.d-app');
+ if(diaryHost&&diaryHost!==observedDiaryHost){
+  if(observedDiaryHost)diaryObserver.disconnect();
+  observedDiaryHost=diaryHost;diaryObserver.observe(diaryHost,{childList:true});
+ }
+ const diary=diaryHost?.querySelector('.d-top');
+ if(diary?.querySelector('strong')?.textContent==='내 다이어리')addMobileBack(diary,diary.querySelector('.d-primary'));
+}
+const diaryObserver=new MutationObserver(syncMobileBack);
+const mobileBackObserver=new MutationObserver(syncMobileBack);
+if(memoHost)mobileBackObserver.observe(memoHost,{childList:true});
+if(diaryRoot)mobileBackObserver.observe(diaryRoot,{childList:true});
+syncMobileBack();
+
 const reader=document.getElementById('reader'),heading=document.getElementById('readerHeading');
 window.readerWindowReset=()=>{
  reader.classList.remove('reader-max');reader.style.removeProperty('left');reader.style.removeProperty('top');reader.style.removeProperty('margin');
