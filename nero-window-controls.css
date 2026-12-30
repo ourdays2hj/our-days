@@ -1,0 +1,43 @@
+/* Normal and maximized desktop windows retain their own visible chrome.
+   The top desktop menu remains separate; mobile keeps its existing back UI. */
+.workspace > .window > h2 > .window-controls > .nd-desktop-back{display:none!important}
+@media(min-width:651px){
+ html.nd-active body>main .workspace>.window.maximized:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden]){
+  position:fixed!important;
+  inset:var(--nd-menu-bottom,29px) 0 0!important;
+  width:100vw!important;
+  height:calc(100vh - var(--nd-menu-bottom,29px))!important;
+  height:calc(100dvh - var(--nd-menu-bottom,29px))!important;
+  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;transform:none!important;border-radius:0!important;
+  overflow:hidden!important;
+ }
+ html.nd-active body>main .workspace>.window.maximized:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden])>h2{
+  position:relative!important;inset:auto!important;display:flex!important;flex:0 0 35px!important;
+  min-height:35px!important;height:35px!important;align-items:center!important;justify-content:space-between!important;
+  visibility:visible!important;opacity:1!important;transform:none!important;pointer-events:auto!important;z-index:2!important;
+  margin:0!important;cursor:default!important;overflow:visible!important
+ }
+ html.nd-active body>main .workspace>.window.maximized:not([hidden])>h2>.window-controls{
+  display:flex!important;align-items:center!important;flex:none!important;gap:5px!important;
+  visibility:visible!important;opacity:1!important
+ }
+ html.nd-active body>main .workspace>.window.maximized:not([hidden])>h2>.window-controls>button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  width:26px!important;min-width:26px!important;height:23px!important;min-height:23px!important;
+  color:#59666e!important;background:#f4f6f6!important;border:1px solid #c7d0d4!important;
+  border-radius:4px!important;padding:0 4px!important;margin:0!important;text-shadow:none!important;
+  font:400 14px/1 system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer!important
+ }
+ html.nd-active body>main .workspace>.window.maximized:not([hidden])>h2>.window-controls>button:hover{background:#e0eaf0!important}
+ html.nd-active body>main .workspace>.window.maximized:not([hidden])>h2>.window-controls>.nd-desktop-back{
+  order:-1;display:inline-flex!important;width:auto!important;min-width:0!important;padding:0 9px!important;
+  font:500 11px/1 system-ui,sans-serif!important;white-space:nowrap!important;margin-right:4px!important
+ }
+ #reader.reader-max[open]{
+  inset:var(--nd-menu-bottom,29px) 0 0!important;width:100vw!important;
+  height:calc(100dvh - var(--nd-menu-bottom,29px))!important;
+  max-width:none!important;max-height:none!important;margin:0!important
+ }
+}

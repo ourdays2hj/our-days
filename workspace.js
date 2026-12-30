@@ -19,8 +19,14 @@ function open(w){
  if(first&&!mobile()){w.style.left=Math.max(0,(space.clientWidth-w.offsetWidth)/2)+'px';w.style.top=Math.max(0,(space.clientHeight-w.offsetHeight)/2)+'px'}
  w.dataset.opened='1';clamp(w);focus(w);
 }
-function close(w){w.hidden=true;w.classList.remove('maximized');delete w.dataset.opened}
-function toggle(w){if(mobile())return;w.classList.toggle('maximized');clamp(w);focus(w)}
+function syncMaxButton(w){
+ const b=w.querySelector(':scope > h2 .nd-maximize');
+ if(!b)return;
+ const maximized=w.classList.contains('maximized'),label=maximized?'창 크기 복원':'최대화';
+ b.textContent=maximized?'❐':'□';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(maximized));
+}
+function close(w){w.hidden=true;w.classList.remove('maximized');delete w.dataset.opened;syncMaxButton(w)}
+function toggle(w){if(mobile())return;w.classList.toggle('maximized');syncMaxButton(w);clamp(w);focus(w)}
 function drag(h,onStart,onMove){
  h.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('button,a,input')||mobile())return;
@@ -35,16 +41,35 @@ function drag(h,onStart,onMove){
 for(const w of windows){
  const h=w.querySelector('h2');h.querySelector('button')?.remove();
  const controls=document.createElement('span');controls.className='window-controls';
- for(const [label,title,fn] of [['_','최소화',()=>w.hidden=true],['□','최대화 / 복원',()=>toggle(w)],['×','닫기',()=>close(w)]]){
-  const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b);
+ const desktopBack=document.createElement('button');desktopBack.type='button';desktopBack.className='nd-desktop-back';desktopBack.textContent='← 뒤로';desktopBack.title='바탕화면으로 돌아가기';desktopBack.setAttribute('aria-label',desktopBack.title);
+ desktopBack.onclick=()=>window.dispatchEvent(new Event('nero-desktop-minimize'));
+ // Keep the original three controls first so existing mobile nth-child rules stay intact.
+ for(const [label,title,cls,fn] of [['_','최소화','nd-minimize',()=>w.hidden=true],['□','최대화','nd-maximize',()=>toggle(w)],['×','닫기','nd-close',()=>close(w)]]){
+  const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b);
  }
- h.append(controls);w.addEventListener('pointerdown',()=>focus(w));
+ controls.append(desktopBack);
+ h.append(controls);syncMaxButton(w);w.addEventListener('pointerdown',()=>focus(w));
  h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))toggle(w)});
  drag(h,()=>w.classList.contains('maximized')?null:{x:w.offsetLeft,y:w.offsetTop},(s,x,y)=>{w.style.left=s.x+x+'px';w.style.top=s.y+y+'px';clamp(w)});
 }
 window.addEventListener('nero-desktop-open',e=>open(windows.find(w=>w.id===e.detail)));
 window.addEventListener('nero-desktop-minimize',()=>{windows.forEach(w=>w.hidden=true);if(reader.open)reader.close()});
-window.addEventListener('resize',()=>windows.forEach(clamp));
+// The desktop menu sits above normal app z-order. Set max-window top to
+// its actual bottom edge rather than hiding the title/controls underneath.
+let measuredMenu=null,menuObserver=null;
+function measureMenu(){
+ const menu=document.querySelector('#nd-desktop .nd-menubar');
+ if(!menu)return;
+ const bottom=menu.getBoundingClientRect().bottom;
+ if(bottom>0)document.documentElement.style.setProperty('--nd-menu-bottom',Math.ceil(bottom)+'px');
+ if(menu!==measuredMenu){
+  menuObserver?.disconnect();measuredMenu=menu;
+  if(typeof ResizeObserver!=='undefined'){menuObserver=new ResizeObserver(measureMenu);menuObserver.observe(menu)}
+ }
+}
+measureMenu();
+window.addEventListener('ourdays-account-ready',measureMenu);
+window.addEventListener('resize',()=>{measureMenu();windows.forEach(clamp)});
 
 // Mobile title bars sit underneath the desktop menu bar. Provide an explicit
 // return-to-desktop action alongside each app's list-level create button.
