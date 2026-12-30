@@ -348,6 +348,24 @@ function startDiaryCategories(){
  onSnapshot(doc(db,'diaryCategories',user.uid),snap=>{try{diaryUI.categories(JSON.parse(snap.data()?.data||'[]'))}catch{diaryUI.categories([])}},e=>console.error('Diary categories',e));
 }
 const memoUI=mountMemo($('memoApp'));
+const DESKTOP_NOTE_RECORD_ID='__nero_desktop_sticky_note_v1__';
+function desktopNoteSync(uid){
+ const ref=doc(db,'memoUsers',uid,'notes',DESKTOP_NOTE_RECORD_ID);
+ const read=snap=>snap.exists()?{text:snap.data().text,revision:snap.data().revision}:{text:'',revision:0};
+ return {
+  listen:(next,error)=>onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+   if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)next(read(snap));
+  },error),
+  save:(text,expected)=>runTransaction(db,async tx=>{
+   const snap=await tx.get(ref),current=read(snap);
+   if(current.text===text&&snap.exists())return {...current,conflict:false};
+   if(current.revision!==expected)return {...current,conflict:true};
+   const patch={title:'Desktop Memo',text,categoryId:'',revision:current.revision+1,updatedAt:serverTimestamp()};
+   if(snap.exists())tx.update(ref,patch);else tx.set(ref,{...patch,createdAt:serverTimestamp()});
+   return {text,revision:patch.revision,conflict:false};
+  })
+ };
+}
 function startMemo(uid){
  const records=collection(db,'memoUsers',uid,'notes');
  const categories=doc(db,'memoUsers',uid,'settings','categories');
@@ -387,7 +405,7 @@ function startMemo(uid){
    })
   }
  });
- onSnapshot(query(records,orderBy('createdAt','desc')),s=>memoUI.rows(s.docs.filter(d=>d.id!==INTRO_RECORD_ID).map(d=>({id:d.id,...d.data()}))),e=>memoUI.error('notes',e));
+ onSnapshot(query(records,orderBy('createdAt','desc')),s=>memoUI.rows(s.docs.filter(d=>d.id!==INTRO_RECORD_ID&&d.id!==DESKTOP_NOTE_RECORD_ID).map(d=>({id:d.id,...d.data()}))),e=>memoUI.error('notes',e));
  onSnapshot(categories,s=>{
   try{const v=s.exists()?s.data():{data:'[]',revision:0};const cats=JSON.parse(v.data);
    if(!Array.isArray(cats)||!Number.isInteger(v.revision))throw Error('카테고리 데이터 형식을 확인해 주세요.');
@@ -425,7 +443,7 @@ try{
  user=await requireAccount(auth,db);
  $('logout').onclick=()=>logout(auth);
  mountIntro($('neroIntro'),desktopIntroSync(user.uid));
- window.dispatchEvent(new CustomEvent("ourdays-account-ready",{detail:{uid:user.uid,photoSync:desktopPhotoSync(user.uid)}}));
+ window.dispatchEvent(new CustomEvent("ourdays-account-ready",{detail:{uid:user.uid,photoSync:desktopPhotoSync(user.uid),noteSync:desktopNoteSync(user.uid)}}));
  startMemo(user.uid);
  const p=await getDoc(doc(db,'profiles',user.uid));if(p.exists())profile=p.data();
  if(!profile){const nickname=prompt('처음 사용하는 계정의 표시 이름을 입력해 주세요.')?.trim().slice(0,20);if(nickname){profile={nickname,avatar:'♡'};await setDoc(doc(db,'profiles',user.uid),profile)}}

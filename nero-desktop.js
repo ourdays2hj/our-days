@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const preview=!!window.NERO_DESKTOP_PREVIEW;
-function start(uid,sync=null){
+function start(uid,sync=null,noteSync=null){
  if(document.getElementById('nd-desktop'))return;
  const root=document.createElement('div');root.id='nd-desktop';
  const folderItems=[['today','다이어리'],['library','글'],['gallery','참고사진'],['memo','메모장']];
@@ -37,7 +37,7 @@ function start(uid,sync=null){
  '<div class="nd-stage">'+
  '<section class="nd-window nd-files" data-window="files">'+header('remnants adrift / folders')+'<div class="nd-filebody"><div class="nd-sidebar"><b>폴더</b>'+sidebarItems.map(([id,label])=>'<button type="button" data-action="'+id+'"><span class="nd-sidebar-folder" aria-hidden="true"></span><span>'+label+'</span></button>').join('')+'</div><div class="nd-foldergrid">'+folderItems.map(([id,label])=>'<button data-action="'+id+'"><i class="nd-folder"></i>'+label+'</button>').join('')+'</div></div></section>'+
  mainPhoto()+photo('a','snapshot 01','nd-shot nd-shot-a')+photo('b','snapshot 02','nd-shot nd-shot-b')+photo('c','snapshot 03','nd-shot nd-shot-c')+
- '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget" tabindex="0" role="group" aria-label="달력 위젯" title="클릭하거나 끌어서 이동"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
+ '<section class="nd-window nd-note" data-window="note">'+header('Memo')+'<textarea maxlength="180000" aria-label="바탕화면 메모" placeholder="Leave a little note…"></textarea></section><section class="nd-window nd-smallcal" data-window="calendar-widget" tabindex="0" role="group" aria-label="달력 위젯" title="클릭하거나 끌어서 이동"><b id="nd-month"></b><div class="nd-calgrid"></div></section>'+
  '<img class="nd-sticker nd-stickerimg" style="left:46%;top:1%;transform:rotate(-10deg)" src="nero-stars.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:16%;top:30%;transform:rotate(-12deg)" src="nero-camera.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:90%;top:86%;transform:rotate(10deg)" src="nero-cat.png" alt=""><img class="nd-sticker nd-stickerimg" style="left:86%;top:1%;width:45px" src="nero-rainbow.png" alt="">'+
  '<span class="nd-sticker" style="left:64%;top:83%;color:#f4d3e9;transform:rotate(-13deg)">♡</span><span class="nd-sticker" style="left:65%;top:12%;color:#fff4b9">✦</span><span class="nd-sticker" style="left:3%;top:37%;color:#e0eafa">✧</span></div>'+
  '<div class="nd-launcher" hidden>'+allApps.map(([id,label])=>'<button data-action="'+id+'">'+label+'</button>').join('')+'</div>'+
@@ -194,11 +194,127 @@ function start(uid,sync=null){
  }
  function display(id,blob){const img=getWindow(id).querySelector('img');if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(blob){const url=URL.createObjectURL(blob);urls.set(id,url);img.onload=()=>fitPhoto(id);img.src=url;img.hidden=false;if(img.complete&&img.naturalWidth)fitPhoto(id)}else{img.onload=null;img.removeAttribute('src');img.hidden=true;const w=getWindow(id);manualFrames.delete(id);store('frame-'+id,null).catch(()=>{});w.classList.remove('nd-photo-fitted');w.style.removeProperty('--nd-fit-width');w.style.removeProperty('--nd-fit-height')}getWindow(id).querySelector('.nd-upload span').textContent=blob?'사진 교체':'사진 추가'}
  photos.forEach(enablePhotoResize);photos.forEach(id=>initializePhoto(id).catch(e=>{console.error(e);syncError()}));
- load('note').then(v=>{if(typeof v==='string'&&!note.value)note.value=v}).catch(()=>{});
- let noteTimer;note.addEventListener('input',()=>{clearTimeout(noteTimer);noteTimer=setTimeout(()=>store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.')),250)});
+ // Sticky memo: the old per-browser note is migrated only if the account has no cloud note.
+ // A separate local state retains unsent edits even when the network is absent.
+ const noteWindow=getWindow('note'),noteGrip=document.createElement('div');
+ noteGrip.className='nd-resize-handle nd-note-grip';noteGrip.tabIndex=0;noteGrip.setAttribute('role','button');
+ noteGrip.setAttribute('aria-label','바탕화면 메모창 크기 조절');noteGrip.title='끌어서 메모창 크기 조절';noteWindow.append(noteGrip);
+ const noteSizeKey=()=> 'nero-desktop-note-size:'+uid+':'+(pc()?'pc':'mobile');
+ let noteFrame=null,notePC=pc();
+ function fitNoteFrame(){
+  if(!noteFrame||noteWindow.hidden)return;
+  const maxW=Math.max(1,stage.clientWidth-4),maxH=Math.max(1,dragHeight()-4);
+  const width=Math.max(Math.min(pc()?160:95,maxW),Math.min(maxW,noteFrame.width));
+  const height=Math.max(Math.min(pc()?105:75,maxH),Math.min(maxH,noteFrame.height));
+  noteWindow.style.width=width+'px';noteWindow.style.height=height+'px';
+  noteWindow.style.left=Math.max(0,Math.min(noteWindow.offsetLeft,stage.clientWidth-noteWindow.offsetWidth))+'px';
+  noteWindow.style.top=Math.max(0,Math.min(noteWindow.offsetTop,dragHeight()-noteWindow.offsetHeight))+'px';
+ }
+ function restoreNoteFrame(){
+  noteWindow.style.removeProperty('width');noteWindow.style.removeProperty('height');noteFrame=null;
+  try{const v=JSON.parse(localStorage.getItem(noteSizeKey())||'null');if(v&&Number.isFinite(v.width)&&Number.isFinite(v.height)&&v.width>0&&v.height>0)noteFrame=v}catch{}
+  fitNoteFrame();
+ }
+ function saveNoteFrame(){if(noteFrame)try{localStorage.setItem(noteSizeKey(),JSON.stringify(noteFrame))}catch{}}
+ function resizeNote(width,height){noteFrame={width:Math.max(1,width),height:Math.max(1,height)};fitNoteFrame()}
+ function resetNoteFrame(){noteFrame=null;try{localStorage.removeItem(noteSizeKey())}catch{}noteWindow.style.removeProperty('width');noteWindow.style.removeProperty('height')}
+ noteGrip.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;e.preventDefault();e.stopPropagation();focus(noteWindow);noteGrip.setPointerCapture(e.pointerId);
+  const x=e.clientX,y=e.clientY,w=noteWindow.offsetWidth,h=noteWindow.offsetHeight;
+  const move=e=>resizeNote(w+e.clientX-x,h+e.clientY-y);
+  const end=()=>{noteGrip.removeEventListener('pointermove',move);noteGrip.removeEventListener('pointerup',end);noteGrip.removeEventListener('pointercancel',end);noteGrip.removeEventListener('lostpointercapture',end);noteFrame={width:noteWindow.offsetWidth,height:noteWindow.offsetHeight};saveNoteFrame()};
+  noteGrip.addEventListener('pointermove',move);noteGrip.addEventListener('pointerup',end);noteGrip.addEventListener('pointercancel',end);noteGrip.addEventListener('lostpointercapture',end);
+ });
+ noteGrip.addEventListener('keydown',e=>{
+  const arrows={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};
+  if(!arrows[e.key])return;e.preventDefault();const [dx,dy]=arrows[e.key];
+  resizeNote(noteWindow.offsetWidth+dx,noteWindow.offsetHeight+dy);saveNoteFrame();
+ });
+ restoreNoteFrame();
+ window.addEventListener('resize',()=>{if(notePC!==pc()){notePC=pc();noteWindow.style.removeProperty('left');noteWindow.style.removeProperty('top');restoreNoteFrame()}else fitNoteFrame()});
+
+ let noteRevision=null,remoteNote=null,notePending=null,noteTimer,noteBusy=false,noteLocalReady=false,noteComposing=false,noteTyped=false,noteErrorShown=false,legacyNote='';
+ const noteCache=()=>store('note-sync-state',{text:note.value,revision:noteRevision,pending:notePending}).catch(()=>tell('이 브라우저에 메모를 저장하지 못했어요.'));
+ function noteSyncError(e){
+  console.error('Desktop memo sync',e);
+  if(!noteErrorShown){noteErrorShown=true;tell('메모는 이 브라우저에 저장했어요. 동기화 연결을 확인해 주세요.')}
+ }
+ function queueNote(delay=450){clearTimeout(noteTimer);if(noteSync&&notePending)noteTimer=setTimeout(()=>{noteTimer=null;flushNote()},delay)}
+ function showRemoteNote(value){
+  noteRevision=value.revision;if(note.value!==value.text)note.value=value.text;
+  notePending=null;noteCache();
+ }
+ function applyRemoteNote(){
+  if(!noteLocalReady||!remoteNote||noteBusy||noteComposing)return;
+  if(notePending){queueNote();return}
+  if(remoteNote.revision===0&&legacyNote){
+   noteRevision=0;note.value=legacyNote;
+   notePending={text:legacyNote,base:0,legacy:true};legacyNote='';noteCache();queueNote(0);return;
+  }
+  legacyNote='';showRemoteNote(remoteNote);
+ }
+ function receiveNote(value){
+  if(!value||!Number.isInteger(value.revision)||typeof value.text!=='string')return;
+  if(remoteNote&&value.revision<remoteNote.revision)return;
+  remoteNote=value;noteErrorShown=false;applyRemoteNote();
+ }
+ async function flushNote(){
+  if(!noteSync||!noteLocalReady||!remoteNote||!notePending||noteBusy||noteComposing)return;
+  noteBusy=true;
+  const sent=notePending;
+  try{
+   // A compare-and-set transaction prevents an old offline draft from silently overwriting a newer edit.
+   let result=await noteSync.save(sent.text,sent.base??0);
+   if(result.conflict&&sent.text!==result.text){
+    if(!remoteNote||result.revision>=remoteNote.revision)remoteNote={text:result.text,revision:result.revision};
+    if(notePending!==sent){notePending={...notePending,base:sent.base};noteCache();return}
+    // During a first-time migration, never replace an already existing cloud memo.
+    const keep= !sent.legacy && confirm('다른 브라우저에서 메모가 변경되었어요. 지금 작성한 메모를 저장할까요?\n확인: 이 메모 저장 / 취소: 서버의 최신 메모 불러오기');
+    if(!keep){
+     await store('note-conflict-backup',sent.text).catch(()=>{});
+     if(notePending===sent)showRemoteNote(remoteNote);
+     return;
+    }
+    notePending={text:sent.text,base:result.revision,legacy:false};noteCache();return;
+   }
+   noteRevision=result.revision;
+   if(!remoteNote||result.revision>=remoteNote.revision)remoteNote={text:result.text,revision:result.revision};
+   if(notePending===sent){notePending=null;showRemoteNote(remoteNote)}
+   else{notePending={...notePending,base:result.revision};noteCache()}
+   noteErrorShown=false;
+  }catch(e){noteSyncError(e);if(navigator.onLine)queueNote(5000);return}
+  finally{noteBusy=false;if(notePending&&!noteTimer)queueNote();else if(notePending&&noteErrorShown===false)queueNote();else if(!notePending)applyRemoteNote()}
+ }
+ function onNoteInput(){
+  noteTyped=true;legacyNote='';
+  if(!noteSync){store('note',note.value).catch(()=>tell('메모를 저장하지 못했어요.'));return}
+  // Keep the original revision while typing, including IME composition and rapid edits.
+  notePending={text:note.value,base:notePending?notePending.base:noteRevision,legacy:false};noteCache();
+  if(!noteComposing)queueNote();
+ }
+ note.addEventListener('compositionstart',()=>{noteComposing=true});
+ note.addEventListener('compositionend',()=>{noteComposing=false;onNoteInput()});
+ note.addEventListener('input',onNoteInput);
+ note.addEventListener('blur',()=>{if(!noteComposing&&notePending)queueNote(0)});
+ window.addEventListener('online',()=>queueNote(0));
+ window.addEventListener('pagehide',()=>{if(notePending)noteCache()});
+ (async()=>{
+  const [old,cached]=await Promise.all([load('note').catch(()=>''),load('note-sync-state').catch(()=>null)]);
+  if(!noteTyped){
+   if(noteSync&&cached&&typeof cached.text==='string'){
+    note.value=cached.text;noteRevision=Number.isInteger(cached.revision)?cached.revision:null;
+    if(cached.pending&&typeof cached.pending.text==='string')notePending=cached.pending;
+   }else if(typeof old==='string'){
+    note.value=old;
+    if(noteSync)legacyNote=old;
+   }
+  }
+  noteLocalReady=true;
+  if(noteSync){noteSync.listen(receiveNote,noteSyncError);applyRemoteNote()}
+ })();
  function focus(w){if(window.neroFocusWindow){window.neroFocusWindow(w);return}if(pc())z=Math.max(z,100);w.style.zIndex=++z}
- function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);focus(w)}
- function reset(){manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);clearCalendarPosition();clampCalendar();z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
+ function show(id){const w=getWindow(id);if(!w)return;w.hidden=false;if(photos.includes(id))fitPhoto(id);if(id==='note')fitNoteFrame();focus(w)}
+ function reset(){resetNoteFrame();manualFrames.clear();photos.forEach(id=>store('frame-'+id,null).catch(()=>{}));windows.forEach(w=>{w.hidden=false;w.style.removeProperty('left');w.style.removeProperty('top');w.style.removeProperty('z-index')});photos.forEach(fitPhoto);clearCalendarPosition();clampCalendar();z=25;launcher.hidden=true;if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'))}
  const linkMenu=root.querySelector('.nd-linkmenu:not(.nd-viewmenu)'),linkButton=linkMenu.querySelector('button'),links=linkMenu.querySelector('.nd-links');
  const viewMenu=root.querySelector('.nd-viewmenu'),viewButton=viewMenu.querySelector('button'),viewOptions=viewMenu.querySelector('nav');
  function setMenu(menu,button,open){menu.hidden=!open;button.setAttribute('aria-expanded',String(open));root.querySelector('.nd-menubar').classList.toggle('nd-links-open',!links.hidden||!viewOptions.hidden)}
@@ -342,5 +458,5 @@ function start(uid,sync=null){
 
  if(!preview)window.dispatchEvent(new Event('nero-desktop-minimize'));
 }
-if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid,e.detail.photoSync||null)},{once:true});
+if(preview)start('preview');else window.addEventListener('ourdays-account-ready',e=>{if(e.detail?.uid)start(e.detail.uid,e.detail.photoSync||null,e.detail.noteSync||null)},{once:true});
 })();

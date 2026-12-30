@@ -431,3 +431,8 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
 #nd-desktop .nd-ecg-running .nd-ecg-trace{animation-play-state:running}
 @keyframes nd-ecg-scroll{from{transform:translateX(0)}to{transform:translateX(-100px)}}
 @media(prefers-reduced-motion:reduce){#nd-desktop .nd-ecg-trace{animation-duration:2.6s}}
+
+/* Desktop sticky memo: keep the existing frame and use the same resize grip as snapshots. */
+#nd-desktop .nd-note textarea{display:block;overflow:auto;flex:1 1 auto;padding-right:18px;padding-bottom:18px}
+#nd-desktop .nd-note .nd-note-grip{z-index:6;box-shadow:none}
+@media(max-width:650px){#nd-desktop .nd-note textarea{padding-right:23px;padding-bottom:23px}}
