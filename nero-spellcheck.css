@@ -1,0 +1,58 @@
+/* Only this editor and the proofreading panel are styled. */
+#editor-window .nero-spell-layout{display:flex;flex:1;min-height:0;min-width:0;position:relative}
+#editor-window .nero-spell-layout>.editor-scroll{min-width:0}
+#editor-window #nero-spell-toggle{color:#406a86;border:1px solid #b9cfde;background:#f0f7fb;font-size:12px;font-weight:650;white-space:nowrap}
+#editor-window #nero-spell-toggle[aria-pressed=true]{background:#406a86;color:#fff;border-color:#406a86}
+#editor-window #nero-spell-panel{display:flex;flex-direction:column;width:326px;flex:0 0 326px;min-height:0;background:#f9fbfc;border-left:1px solid #dae4eb;overflow:auto;overscroll-behavior:contain;color:#344753;font-size:13px;box-shadow:-4px 0 14px #28435a08;scrollbar-width:thin}
+#nero-spell-panel .spell-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #dbe5eb;background:#ecf4fa;position:sticky;top:0;z-index:2}
+#nero-spell-panel .spell-head strong{font-size:14px;font-weight:700}
+#editor-window #nero-spell-close{padding:2px 9px;font-size:20px;line-height:1;color:#607d90;min-height:30px}
+#nero-spell-panel .spell-content{padding:15px 15px 18px;display:grid;gap:13px}
+#nero-spell-panel .spell-meta{display:flex;justify-content:space-between;align-items:center;color:#687d8c;font-size:12px}
+#nero-spell-panel .spell-track{height:4px;background:#e2eaf0;border-radius:8px;overflow:hidden}
+#nero-spell-bar{height:100%;width:0;background:#7fa3bf;border-radius:8px;transition:width .15s}
+#nero-spell-detail{display:grid;gap:13px}
+#nero-spell-panel .spell-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#nero-spell-panel .spell-caption{display:block;color:#748692;font-size:11px;font-weight:600;margin-bottom:5px}
+#nero-spell-panel .spell-word{min-height:55px;border:1px solid #e0e7ed;border-radius:7px;background:#fff;display:flex;align-items:center;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;font-weight:650}
+#nero-spell-panel .before{color:#b85262}
+#nero-spell-panel .after{color:#387b69}
+#nero-spell-panel .spell-reason{line-height:1.5;overflow-wrap:anywhere}
+#nero-spell-panel .spell-preview{background:#fff;border:1px solid #dfe8ee;border-radius:7px;padding:10px;display:grid;gap:8px;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+#nero-spell-panel .spell-preview>div+div{border-top:1px solid #eef2f5;padding-top:8px}
+#nero-spell-panel .spell-preview .before{text-decoration:line-through}
+#nero-spell-panel .spell-preview .after{background:#e6f3eb}
+#nero-spell-panel .spell-buttons,#nero-spell-panel .spell-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#editor-window #nero-spell-panel button:not(#nero-spell-close){min-height:35px;border:1px solid #d4e0e9;background:#fff;font-weight:600;font-size:12px}
+#editor-window #nero-spell-panel #nero-spell-apply,#editor-window #nero-spell-panel #nero-spell-finish{background:#406a86;color:#fff;border-color:#406a86}
+#editor-window #nero-spell-panel button:hover:not(:disabled){filter:brightness(.96)}
+#nero-spell-panel .spell-counts{font-size:11px;color:#738795;border-top:1px solid #e0e7ec;padding-top:10px}
+#nero-spell-empty{display:grid;gap:12px;line-height:1.65}
+#nero-spell-notice:not(:empty){font-size:11px;color:#567990;padding:0 8px}
+::highlight(nero-spelling){text-decoration:underline wavy #c45d72;text-decoration-thickness:1.5px}
+::highlight(nero-spelling-current){background-color:#fbe0e4;color:#8c384a;text-decoration:underline wavy #c45d72;text-decoration-thickness:1.5px}
+#nero-spell-overlay{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#nero-spell-overlay span{position:fixed;border-bottom:2px dotted #c45d72;pointer-events:none}
+#nero-spell-overlay span.current{background:#f9a0b02d}
+@media(max-width:680px){
+ #editor-window .nero-spell-layout{flex-direction:column}
+ #editor-window #nero-spell-panel{width:100%;flex:0 1 auto;max-height:55%;min-height:0;border-left:0;border-top:1px solid #cbdce7;border-radius:13px 13px 0 0;box-shadow:0 -5px 18px #314c6517}
+ #nero-spell-panel .spell-head{padding:7px 13px}
+ #nero-spell-panel .spell-content{padding:10px 13px 13px;gap:9px}
+ #nero-spell-detail{gap:9px}
+ #nero-spell-panel .spell-word{min-height:38px;padding:6px 9px}
+ #nero-spell-panel .spell-preview{padding:7px 9px;gap:5px;line-height:1.45}
+ #nero-spell-panel .spell-preview>div+div{padding-top:5px}
+}
+/* Keep the review controls accessible even if a long preview needs scrolling. */
+#editor-window #nero-spell-panel{overflow:hidden}
+#nero-spell-panel .spell-head{flex:none}
+#nero-spell-panel .spell-content{display:flex;flex-direction:column;flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#nero-spell-panel .spell-footer{flex:none;background:#f9fbfc;border-top:1px solid #e0e7ec;padding:10px 15px 12px;display:grid;gap:8px}
+#nero-spell-controls{display:grid;gap:6px}
+#nero-spell-panel .spell-counts{border-top:0;padding-top:0}
+@media(max-width:680px){
+ #editor-window #nero-spell-panel{max-height:60%;flex:0 1 auto}
+ #nero-spell-panel .spell-footer{padding:7px 13px max(8px,env(safe-area-inset-bottom));gap:5px}
+ #editor-window #nero-spell-panel button:not(#nero-spell-close){min-height:32px}
+}
