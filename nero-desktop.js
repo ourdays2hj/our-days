@@ -20,9 +20,9 @@ function start(uid,sync=null){
  const photo=(id,title,className,main=false)=>'<section class="nd-window '+className+'" data-window="'+id+'">'+header(title)+'<div class="nd-photoarea"><img alt="" hidden><button class="nd-upload" type="button" data-pick="'+id+'"><b>＋</b><span>사진 추가</span></button></div><div class="nd-photofoot"><button type="button" data-remove="'+id+'">삭제</button>'+(main?'<button class="nd-camera" type="button" data-pick="'+id+'" aria-label="사진 선택">▣</button>':'')+'<button type="button" data-pick="'+id+'">교체</button></div></section>';
  const mainPhoto=()=>'<section class="nd-window nd-mainphoto nd-main-fixed" data-window="main"><div class="nd-title"><span>Photo album</span></div><div class="nd-main-art">'+
  '<img class="nd-main-image" src="nero-main-drop.webp" width="1672" height="941" alt="Nero Drop collage" draggable="false">'+
- '<button type="button" class="nd-art-shortcut nd-art-camera" data-action="gallery" aria-label="참고사진 열기" title="참고사진"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
- '<button type="button" class="nd-art-shortcut nd-art-folder" data-action="library" aria-label="글 목록 열기" title="글"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
- '<button type="button" class="nd-art-shortcut nd-art-notepad" data-action="memo" aria-label="메모장 열기" title="메모장"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-camera" data-action="gallery" aria-label="참고사진 열기" title="참고사진"><svg class="nd-art-outline" viewBox="92 309 326 269" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 104 415 Q 94 392 116 382 L 148 373 L 147 366 Q 147 360 154 358 L 206 344 Q 216 341 218 352 L 219 357 L 323 321 Q 346 313 356 336 L 405 479 Q 412 500 390 508 L 165 568 Q 145 573 138 553 L 115 475 Q 107 475 105 466 L 97 440 Q 94 434 105 431 Z" vector-effect="non-scaling-stroke"/></svg><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-folder" data-action="library" aria-label="글 목록 열기" title="글"><svg class="nd-art-outline" viewBox="955 148 262 218" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 969 286 L 999 189 Q 1004 177 1016 179 L 1021 169 Q 1026 156 1040 160 L 1090 174 Q 1106 179 1108 195 L 1191 222 Q 1209 229 1203 247 L 1169 340 Q 1162 360 1142 355 L 982 310 Q 960 305 969 286 Z" vector-effect="non-scaling-stroke"/></svg><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
+ '<button type="button" class="nd-art-shortcut nd-art-notepad" data-action="memo" aria-label="메모장 열기" title="메모장"><svg class="nd-art-outline" viewBox="1202 131 351 301" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 1213 341 L 1267 160 Q 1272 141 1292 143 L 1526 209 Q 1543 214 1537 231 L 1484 406 Q 1480 423 1462 421 L 1228 366 Q 1206 360 1213 341 Z" vector-effect="non-scaling-stroke"/></svg><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<button type="button" class="nd-art-shortcut nd-art-intro-card" data-action="neroIntro" aria-label="Nero Drop 자기소개 열기"><span class="nd-art-cursor" aria-hidden="true"></span></button>'+
  '<div class="nd-art-player" aria-label="Mine · Bazzi 음악 플레이어">'+
  '<img class="nd-art-cover" src="nero-mine-cover.webp" alt="Mine 앨범 커버" draggable="false">'+
@@ -30,7 +30,7 @@ function start(uid,sync=null){
  '<div class="nd-art-controls"><button type="button" data-player="previous" aria-label="이전 곡" title="이전 곡"><span class="nd-art-prev" aria-hidden="true"></span></button><button type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-play" aria-hidden="true"></span></button><button type="button" data-player="next" aria-label="다음 곡" title="다음 곡"><span class="nd-art-next" aria-hidden="true"></span></button></div>'+
  '<input class="nd-art-seek" aria-label="재생 위치" type="range" min="0" max="135" step="0.1" value="0" title="재생 위치">'+
  '</div><div class="nd-art-tape" aria-hidden="true"></div>'+
- '<button class="nd-art-wave" type="button" data-player="toggle" aria-label="재생" aria-pressed="false" title="재생"><span class="nd-art-wave-icon" aria-hidden="true"></span></button>'+
+ '<div class="nd-art-wave nd-art-ecg" aria-hidden="true"><svg viewBox="73 615 339 154" preserveAspectRatio="none" focusable="false"><defs><clipPath id="nd-ecg-clip"><rect x="105" y="652" width="275" height="78" rx="15"/></clipPath><linearGradient id="nd-ecg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2dafa"/><stop offset="1" stop-color="#cadaf5"/></linearGradient></defs><path d="M 122 654 L 347 626 Q 386 621 399 662 Q 409 707 370 724 L 134 755 Q 92 761 84 719 Q 73 673 122 654 Z" fill="url(#nd-ecg-fill)"/><g transform="rotate(-6 242 691)" clip-path="url(#nd-ecg-clip)"><path class="nd-ecg-trace" d="M 5 691 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5 h 23 l 5 -5 6 5 h 9 l 5 8 8 -35 7 53 7 -26 h 11 q 7 -9 14 0 h 5" vector-effect="non-scaling-stroke"/></g></svg></div>'+
  '<audio id="nd-main-audio" preload="none" src="nero-mine.mp3"></audio>'+
  '</div></section>';
  root.innerHTML='<header class="nd-menubar"><span class="nd-brand">(ෆ˙ᵕ˙ෆ)♡</span><button data-action="apps">File</button><div class="nd-linkmenu nd-viewmenu"><button type="button" data-action="view" aria-expanded="false" aria-controls="nd-view-options">View</button><nav id="nd-view-options" class="nd-links nd-view-options" aria-label="화면 보기" hidden><button type="button" data-action="show-desktop">Show Desktop</button><button type="button" data-action="reset">Default Layout</button></nav></div><div class="nd-linkmenu"><button type="button" data-action="link" aria-expanded="false" aria-controls="nd-links">Link</button><nav id="nd-links" class="nd-links" aria-label="외부 링크" hidden><a href="https://x.com/neronothin_" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a><a href="https://www.postype.com/@remnantsadrift" target="_blank" rel="noopener noreferrer">Postype <span aria-hidden="true">↗</span></a><a href="https://spin-spin.com/nero_2hj?v=1798609280573" target="_blank" rel="noopener noreferrer">spin-spin <span aria-hidden="true">↗</span></a></nav></div><span class="nd-status"><span>◒</span><button type="button" id="nd-time" data-action="calendar-widget" title="달력 앞으로 가져오기" aria-label="달력 앞으로 가져오기"></button><button data-action="logout">'+(preview?'Preview':'로그아웃')+'</button></span></header>'+
@@ -234,6 +234,8 @@ function start(uid,sync=null){
   {title:'Love You Like A Love Song',artist:'QiYuan-singer (Cover)',cover:'nero-love-song-cover.webp',src:'nero-love-song.mp3',duration:186.192,original:'Selena Gomez'}
  ];
  const musicButtons=[...root.querySelectorAll('[data-player="toggle"]')];
+ const ecg=root.querySelector('.nd-art-ecg');
+ const setECG=running=>ecg.classList.toggle('nd-ecg-running',running&&!audio.paused&&!audio.ended);
  let currentTrack=0,pendingSeek=null,metadataRequested=false,playGeneration=0;
  function paintPlayer(){
   const playing=!audio.paused&&!audio.ended;
@@ -254,14 +256,14 @@ function start(uid,sync=null){
   audio.play().catch(err=>{if(generation===playGeneration&&err?.name!=='AbortError'){paintPlayer();tell('음원 재생에 실패했어요. 파일 업로드를 확인해 주세요.')}});
  }
  function selectTrack(index,autoplay){
-  ++playGeneration;audio.pause();
+  ++playGeneration;setECG(false);audio.pause();
   currentTrack=(index+playlist.length)%playlist.length;pendingSeek=null;metadataRequested=false;
   const t=playlist[currentTrack];audio.preload='none';audio.src=t.src;audio.load();
   seek.max=String(t.duration);seek.value='0';seek.style.setProperty('--nd-progress','0%');
   setTrackText();paintPlayer();if(autoplay)playSong();
  }
  function playerAction(command){
-  if(command==='toggle'){if(audio.paused||audio.ended)playSong();else{++playGeneration;audio.pause()}}
+  if(command==='toggle'){if(audio.paused||audio.ended)playSong();else{++playGeneration;audio.pause();setECG(false)}}
   else if(command==='previous')selectTrack(currentTrack-1,true);
   else if(command==='next')selectTrack(currentTrack+1,true);
  }
@@ -273,6 +275,9 @@ function start(uid,sync=null){
  });
  audio.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){audio.currentTime=Math.min(pendingSeek,audio.duration);pendingSeek=null}paintPlayer()});
  for(const ev of ['play','pause','timeupdate','durationchange','seeked'])audio.addEventListener(ev,paintPlayer);
+ audio.addEventListener('playing',()=>setECG(true));
+ for(const ev of ['pause','waiting','seeking','ended','emptied','error','abort'])audio.addEventListener(ev,()=>setECG(false));
+ audio.addEventListener('seeked',()=>setECG(audio.readyState>=3));
  audio.addEventListener('ended',()=>selectTrack(currentTrack+1,true));
  audio.addEventListener('error',()=>{paintPlayer();tell('음원 파일을 불러오지 못했어요.')});
  window.addEventListener('pagehide',()=>{++playGeneration;audio.pause()});

@@ -395,3 +395,39 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
  content:"";position:absolute;inset:20% 0 0;background:linear-gradient(120deg,#6d9e9a,#9cc1b4);
  clip-path:polygon(0 79%,32% 11%,53% 53%,70% 28%,100% 79%,100% 100%,0 100%)
 }
+
+/* The printed stickers are tilted and have different contours. Use traced
+   vector paths rather than drawing rectangular button hover boxes. */
+#nd-desktop .nd-main-art .nd-art-camera,
+#nd-desktop .nd-main-art .nd-art-folder,
+#nd-desktop .nd-main-art .nd-art-notepad{
+ pointer-events:none;overflow:visible;background:none;box-shadow:none;outline:none;
+}
+#nd-desktop .nd-main-art .nd-art-camera{left:5.5024%;top:32.8374%;width:19.4976%;height:28.5866%}
+#nd-desktop .nd-main-art .nd-art-folder{left:57.1172%;top:15.72795%;width:15.66986%;height:23.16684%}
+#nd-desktop .nd-main-art .nd-art-notepad{left:71.88995%;top:13.92136%;width:20.99282%;height:31.98725%}
+#nd-desktop .nd-art-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#nd-desktop .nd-art-outline path{fill:transparent;stroke:transparent;stroke-width:1.8px;stroke-linejoin:round;pointer-events:all;cursor:pointer}
+#nd-desktop .nd-art-shortcut:hover .nd-art-outline path,
+#nd-desktop .nd-art-shortcut:focus-visible .nd-art-outline path{
+ fill:rgba(255,255,255,.08);stroke:#f5fbff;
+ filter:drop-shadow(0 0 2px #658aa999) drop-shadow(0 0 4px #e8f6ff99);
+}
+#nd-desktop .nd-art-shortcut:active .nd-art-outline path{fill:rgba(255,255,255,.16)}
+#nd-desktop .nd-art-camera .nd-art-cursor{right:3.6%;bottom:5.4%}
+#nd-desktop .nd-art-folder .nd-art-cursor{right:3.2%;bottom:4.8%}
+#nd-desktop .nd-art-notepad .nd-art-cursor{right:6%;bottom:7.2%}
+
+/* The left waveform is a display only. The main music card owns playback. */
+#nd-desktop .nd-main-art .nd-art-ecg{
+ left:4.366%;top:65.356%;width:20.275%;height:16.366%;transform:none;
+ background:none;box-shadow:none;pointer-events:none;border-radius:0;
+}
+#nd-desktop .nd-art-ecg svg{display:block;width:100%;height:100%;overflow:visible}
+#nd-desktop .nd-ecg-trace{
+ fill:none;stroke:#203848;stroke-width:1.55px;stroke-linecap:round;stroke-linejoin:round;
+ animation:nd-ecg-scroll 1.10s linear infinite;animation-play-state:paused;
+}
+#nd-desktop .nd-ecg-running .nd-ecg-trace{animation-play-state:running}
+@keyframes nd-ecg-scroll{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+@media(prefers-reduced-motion:reduce){#nd-desktop .nd-ecg-trace{animation-duration:2.6s}}
