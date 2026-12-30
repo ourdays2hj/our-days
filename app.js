@@ -54,7 +54,7 @@ function watchEngagement(node,stop){engagementWatch.set(node,stop)}
 new MutationObserver(()=>{for(const [node,stop] of engagementWatch)if(!node.isConnected){stop();engagementWatch.delete(node)}}).observe(document.body,{childList:true,subtree:true});
 
 
-let libraryRows=[],libraryScroll=0;
+let libraryRows=[],libraryScroll=0,readingStoryId=null;
 let librarySeries=[],selectedSeries=null;
 // The series order is an account preference, separate from shared series and article documents.
 let seriesOrder=[],seriesOrderReady=false,seriesOrderError=false,seriesOrderDraft=[],seriesOrderBusy=false,seriesDragId=null;
@@ -183,8 +183,49 @@ function drawLibrary(){
  $('nw-count').textContent=(q?'검색 결과 ':selectedSeries===null?'전체 글 ':seriesTitle(selectedSeries)+' ')+rows.length;
  host.replaceChildren(...rows.map(x=>renderPost('library',x)));
  if(!rows.length){const p=el('p',q?'검색 결과가 없어요.':'아직 등록된 글이 없어요.');p.className='nw-empty';host.append(p)}
+ refreshEpisodeNav();
+}
+// The Firestore library snapshot is newest-first. Reading order is always
+// oldest-first within the exact series ID, independent of search/list sort.
+function episodeNeighbors(rows,id){
+ const current=rows.find(row=>row.id===id);
+ if(!current?.series)return null;
+ const ordered=rows.filter(row=>row.series===current.series).reverse();
+ const index=ordered.findIndex(row=>row.id===id);
+ return {prev:ordered[index-1]||null,next:ordered[index+1]||null};
+}
+function refreshEpisodeNav(){
+ const top=$('nw-episode-top'),bottom=$('nw-episode-bottom');
+ const pair=episodeNeighbors(libraryRows,readingStoryId);
+ for(const [nav,compact] of [[top,true],[bottom,false]]){
+  if(!nav)continue;
+  nav.hidden=!pair;
+  if(!pair){nav.replaceChildren();delete nav.dataset.pair;continue}
+  const signature=JSON.stringify([readingStoryId,pair.prev?.id,pair.prev?.title,pair.next?.id,pair.next?.title]);
+  if(nav.dataset.pair===signature)continue;
+  nav.dataset.pair=signature;
+  nav.replaceChildren(...['prev','next'].map(dir=>{
+   const target=pair[dir],label=dir==='prev'?'← 이전 화':'다음 화 →';
+   const button=el('button');button.type='button';button.className='nw-episode-button nw-episode-'+dir;
+   button.disabled=!target;
+   const title=target?(target.title||'제목 없음'):(dir==='prev'?'이전 화 없음':'다음 화 없음');
+   button.title=title;button.setAttribute('aria-label',target?label+': '+title:title);
+   button.append(el('span',label));
+   if(!compact){const name=el('strong',title);name.className='nw-episode-title';button.append(name)}
+   button.onclick=()=>{
+    const live=episodeNeighbors(libraryRows,readingStoryId)?.[dir];
+    if(!live)return;
+    showLibraryStory(live);
+    const heading=$('nw-reading').querySelector('.nw-story-detail>h3');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+   };
+   return button;
+  }));
+ }
 }
 function showLibraryList(){
+ readingStoryId=null;
+ refreshEpisodeNav();
  resetMobileReader();$('library').classList.remove('nw-mobile-reading');
  $('nw-series-sidebar').hidden=false;$('nw-reading').replaceChildren();$('nw-reading').hidden=true;$('nw-reading-tools').hidden=true;
  $('nw-list-tools').hidden=false;$('libraryFeed').hidden=false;$('libraryFeed').scrollTop=libraryScroll;
@@ -194,7 +235,13 @@ function showLibraryStory(x){
  window.dispatchEvent(new CustomEvent('nero-desktop-open',{detail:'library'}));
  $('nw-series-sidebar').hidden=true;$('libraryFeed').hidden=true;$('nw-list-tools').hidden=true;
  $('nw-current').textContent=x.title||'제목 없음';$('nw-reading-tools').hidden=false;
- const host=$('nw-reading');host.hidden=false;host.replaceChildren(renderPost('library',x,true));host.scrollTop=0;
+ const host=$('nw-reading'),story=renderPost('library',x,true);
+ const bottom=el('nav');bottom.id='nw-episode-bottom';bottom.className='nw-episode-nav nw-episode-bottom';
+ bottom.setAttribute('aria-label','시리즈 회차 이동');bottom.hidden=true;
+ const actions=story.querySelector('.talk-actions');
+ story.insertBefore(bottom,actions||null);
+ readingStoryId=x.id;host.hidden=false;host.replaceChildren(story);host.scrollTop=0;
+ refreshEpisodeNav();
  $('library').classList.add('nw-mobile-reading');resetMobileReader();
 }
 // Mobile reader: overlay chrome without changing the scroll viewport.

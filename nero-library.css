@@ -356,3 +356,42 @@ html.nd-active body>main .workspace>#library.window.maximized,
 .nw-like-button .nw-heart::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2021%20C10%2019%202%2013.5%202%207.8%20C2%202.5%208.5%201%2012%206%20C15.5%201%2022%202.5%2022%207.8%20C22%2013.5%2014%2019%2012%2021%20Z%22%20fill%3D%22%23e67c94%22%20stroke%3D%22%23e67c94%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");background-size:100% 100%;mix-blend-mode:normal;transform:none;}
 button.nw-like-button{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:2px 4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#667a89!important;font-size:12px!important;font-weight:400!important;vertical-align:middle!important}
 button.nw-like-button:hover{background:#eef3f5!important}
+
+/* Series navigation: same quiet blue-gray palette as the reading surface. */
+#library .nw-episode-nav[hidden]{display:none!important}
+#library .nw-reading-tools #nw-back{flex:none;white-space:nowrap}
+#library .nw-reading-tools #nw-current{flex:1;min-width:0}
+#library .nw-episode-top{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+#library .nw-episode-nav .nw-episode-button{
+ border:1px solid #dce3e7!important;background:#f8fafb!important;color:#4e687b!important;
+ border-radius:5px!important;font-family:inherit!important;
+ font-size:12px!important;line-height:1.4!important;font-weight:500!important;text-shadow:none!important;
+ padding:6px 10px!important;box-shadow:none!important;min-width:0!important;min-height:30px!important;
+ width:auto!important;height:auto!important;margin:0!important;white-space:nowrap;
+}
+#library .nw-episode-nav .nw-episode-button:not(:disabled):hover{background:#eaf1f5!important;border-color:#aabfcd!important}
+#library .nw-episode-nav .nw-episode-button:disabled{cursor:default!important;opacity:.5!important;background:#fafbfb!important;color:#8b9297!important}
+#library .nw-episode-top .nw-episode-button span{color:inherit;font-size:inherit;white-space:nowrap}
+#library .nw-episode-bottom{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:30px 0 18px;
+ padding-top:20px;border-top:1px solid #edf0f1;
+}
+#library .nw-episode-bottom .nw-episode-button{
+ display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
+ min-height:65px!important;gap:5px;padding:11px 13px!important;text-align:left!important;
+ overflow:hidden;white-space:normal
+}
+#library .nw-episode-bottom .nw-episode-next{align-items:flex-end;text-align:right!important}
+#library .nw-episode-bottom .nw-episode-title{
+ display:block;width:100%;color:#293e4d;font-size:14px;font-weight:600;line-height:1.4;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#library .nw-episode-bottom .nw-episode-button:disabled .nw-episode-title{color:inherit;font-weight:400}
+@media(max-width:650px){
+ #library .nw-reading-tools:has(.nw-episode-top:not([hidden])){gap:5px!important;padding-left:10px!important;padding-right:10px!important}
+ #library .nw-episode-top{gap:4px}
+ #library .nw-episode-top .nw-episode-button{padding:5px 7px!important;min-height:32px!important;font-size:11px!important}
+ #library .nw-episode-bottom{gap:7px;margin-top:22px}
+ #library .nw-episode-bottom .nw-episode-button{padding:9px!important}
+ #library .nw-episode-bottom .nw-episode-title{font-size:13px}
+}
