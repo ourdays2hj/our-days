@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="nero-desktop.css?v=introcard3">
 <link rel="stylesheet" href="workspace.css?v=mobileback1">
 <link rel="stylesheet" href="nero-library.css?v=episode-nav1">
-<link rel="stylesheet" href="nero-gallery.css?v=thread1">
+<link rel="stylesheet" href="nero-gallery.css?v=photoqueue2">
 <link rel="stylesheet" href="nero-typography.css?v=3">
 <link rel="stylesheet" href="diary.css?v=clean1">
 <link rel="stylesheet" href="memo.css?v=1">
@@ -24,10 +24,13 @@
 <div class="gallery-tools"><button type="button" id="galleryBack" hidden>← 타래 목록</button><span id="galleryTotal">타래 0개</span><select id="gallerySort" aria-label="타래 정렬"><option value="latest">최신순</option><option value="oldest">오래된 순</option></select></div>
 <div id="galleryScroll"><div id="galleryFeed" aria-live="polite"></div>
 <form id="galleryPostForm" hidden>
-<label class="ng-caption-label">게시물 내용<textarea name="caption" maxlength="1400" placeholder="사진에 대한 메모 (선택)"></textarea></label>
-<label class="ng-photo-picker">사진 선택 (최대 12장)<input name="photos" type="file" accept="image/*" multiple required></label>
-<div id="gallerySelection" class="ng-selection" aria-live="polite"></div>
-<div class="gallery-form-actions"><span id="galleryPostStatus" role="status"></span><button type="button" id="galleryPostCancel">취소</button><button type="submit" class="gallery-primary">게시물 추가</button></div>
+<div id="galleryAppendNotice" class="ng-append-notice" hidden></div>
+<label id="galleryCaptionLabel" class="ng-caption-label">게시물 내용<textarea name="caption" maxlength="1400" placeholder="사진에 대한 메모 (선택)"></textarea></label>
+<div class="ng-photo-picker"><input id="galleryPhotoInput" name="photos" type="file" accept="image/*" multiple hidden><button type="button" id="galleryPhotoAdd" class="ng-pick-button">＋ 사진 추가</button><span id="galleryPhotoCount" aria-live="polite">0 / 12장</span></div>
+<div id="galleryPhotoHint" class="ng-selection-hint" hidden>드래그하거나 화살표로 사진 순서를 바꿀 수 있어요.</div>
+<div id="gallerySelection" class="ng-selection"></div>
+<div id="galleryPhotoMessage" class="ng-selection-message" role="status"></div>
+<div class="gallery-form-actions"><span id="galleryPostStatus" role="status"></span><button type="button" id="galleryPostCancel">취소</button><button id="galleryPostSubmit" type="submit" class="gallery-primary">게시물 추가</button></div>
 </form></div></section>
 <section class="window" id="memo" hidden><h2>Memo</h2><div id="memoApp"></div></section>
 <section class="window" id="neroIntro" hidden>
@@ -59,5 +62,5 @@
 <button id="logout" hidden>로그아웃</button><p id="status" role="status" hidden></p>
 <dialog id="reader"><h2 id="readerHeading"><span id="readerTitle"></span><span id="readerControls"><button type="button" id="readerMax" aria-label="최대화 / 복원">□</button><button type="button" id="readerClose" aria-label="닫기">×</button></span></h2><article id="readerBody"></article><div id="readerActions"></div><button id="download" hidden>TXT 저장</button></dialog>
 <dialog id="nw-order-dialog" aria-labelledby="nw-order-title"><header><strong id="nw-order-title">시리즈 순서 수정</strong></header><p class="nw-order-help">끌어 놓거나 화살표를 눌러 순서를 바꿔 주세요.</p><div id="nw-order-list"></div><div id="nw-order-message" role="status"></div><footer><button id="nw-order-cancel" type="button">취소</button><button id="nw-order-save" type="button">저장</button></footer></dialog>
-<script type="module" src="app.js?v=gallery-thread1"></script>
+<script type="module" src="app.js?v=gallery-photoqueue2"></script>
 </body></html>

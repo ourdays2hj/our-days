@@ -123,3 +123,37 @@ dialog.ng-edit-dialog .ng-edit-controls{display:flex;gap:8px;justify-content:fle
  #gallery #galleryPostForm{padding:12px}
  dialog.ng-viewer:not(.login-window):not(#reader){inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0}
 }
+
+/* Ordered, persistent selection before uploading. */
+#gallery #galleryPostForm .ng-photo-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#gallery #galleryPhotoAdd{
+ display:inline-flex;align-items:center;justify-content:center;min-height:35px;
+ color:#4d7187;border:1px solid #bdcfd9;background:white;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:650
+}
+#gallery #galleryPhotoAdd:not(:disabled):hover{background:#eaf2f6}
+#gallery #galleryPhotoCount{font-size:12px;color:#788b97;font-variant-numeric:tabular-nums}
+#gallery .ng-selection-hint{font-size:11px;color:#80909a;margin-top:-4px}
+#gallery .ng-selection-message{font-size:11px;color:#647c8a;overflow-wrap:anywhere}
+#gallery .ng-selection-message:empty{display:none}
+#gallery .ng-selection{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px;align-items:start;max-width:100%}
+#gallery .ng-selection:empty{display:none}
+#gallery .ng-queue-card{min-width:0;border:1px solid #dce6eb;border-radius:8px;background:#fff;padding:4px;transition:border-color .12s,background .12s}
+#gallery .ng-queue-card[draggable=true]{cursor:grab}
+#gallery .ng-queue-card.ng-dragging{opacity:.48;cursor:grabbing}
+#gallery .ng-queue-card.ng-drop-target{border-color:#729db6;box-shadow:0 0 0 2px #a9c8d9;background:#e9f3f8}
+#gallery .ng-queue-thumb{position:relative;aspect-ratio:1;overflow:hidden;background:#eef2f4;border-radius:5px;pointer-events:none}
+#gallery .ng-queue-thumb img{width:100%;height:100%;display:block;object-fit:cover;user-select:none}
+#gallery .ng-queue-index{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#38566ddd;color:white;font-size:11px;font-weight:700}
+#gallery .ng-queue-controls{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 0 0}
+#gallery .ng-queue-controls button{
+ flex:1;min-width:0;min-height:28px;padding:2px!important;border:0;background:#f0f4f7;color:#536e82;font-size:14px;line-height:1.25
+}
+#gallery .ng-queue-controls button:not(:disabled):hover{background:#deebf2;color:#35566b}
+#gallery .ng-queue-controls button:disabled{opacity:.35}
+#gallery .ng-queue-controls .ng-queue-remove{color:#ad6570;background:#f8f0f1}
+@media(max-width:650px){
+ #gallery .ng-selection{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}
+ #gallery .ng-queue-controls button{min-height:34px;font-size:16px}
+}
+#gallery .ng-append-notice{padding:8px 10px;border-radius:5px;background:#eaf2f6;color:#54758a;font-size:12px}
+#gallery .ng-owner button.ng-post-append{color:#527e99;font-weight:600}

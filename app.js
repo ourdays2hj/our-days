@@ -1,4 +1,4 @@
-import {mountGalleryThreads,encodeGalleryRecord,decodeGalleryRecord} from './nero-gallery.js?v=thread1';
+import {mountGalleryThreads,encodeGalleryRecord,decodeGalleryRecord} from './nero-gallery.js?v=photoqueue2';
 import {mountDiary} from './diary.js?v=clean1';
 import {mountMemo} from './memo.js?v=1';
 import {mountIntro,INTRO_RECORD_ID} from './nero-intro.js?v=1';
@@ -44,8 +44,27 @@ const galleryUI=mountGalleryThreads({
   });
   return post.id;
  },
+ async appendPhotos(threadId,target,images){
+  const root=doc(db,'gallery',threadId),post=doc(db,'gallery',target.id);
+  const refs=images.map(()=>doc(collection(db,'gallery')));
+  if(target.startIndex+images.length>12)throw Error('한 게시물에 최대 12장까지 추가할 수 있어요.');
+  await runTransaction(db,async tx=>{
+   const rootSnap=await tx.get(root),snap=await tx.get(post);
+   if(!rootSnap.exists()||rootSnap.data().uid!==user.uid||decodeGalleryRecord(rootSnap.data().text)?.kind!=='thread'||!snap.exists()||snap.data().uid!==user.uid)throw Error('게시물이 삭제되었거나 접근할 수 없어요.');
+   const record=decodeGalleryRecord(snap.data().text);
+   if(record?.kind!=='post'||record.threadId!==threadId||snap.data().text!==target.text)throw Error('다른 곳에서 게시물이 변경되었어요. 사진 추가 창을 다시 열고 시도해 주세요.');
+   tx.update(post,{text:encodeGalleryRecord({...record,appendVersion:record.appendVersion+1})});
+   for(let i=0;i<images.length;i++)tx.set(refs[i],{...base(),text:encodeGalleryRecord({kind:'photo',threadId,postId:target.id,index:target.startIndex+i}),image:images[i]});
+  });
+ },
  async edit(row,record){
-  await updateDoc(doc(db,'gallery',row.id),{text:encodeGalleryRecord(record)});
+  const ref=doc(db,'gallery',row.id);
+  if(record.kind!=='post'){await updateDoc(ref,{text:encodeGalleryRecord(record)});return}
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref),live=snap.exists()?decodeGalleryRecord(snap.data().text):null;
+   if(live?.kind!=='post'||snap.data().uid!==user.uid)throw Error('게시물이 삭제되었거나 접근할 수 없어요.');
+   tx.update(ref,{text:encodeGalleryRecord({...live,caption:record.caption})});
+  });
  },
  async remove(rows){
   if(rows.length>490)throw Error('사진이 많은 타래예요. 게시물을 몇 개 먼저 삭제해 주세요.');
