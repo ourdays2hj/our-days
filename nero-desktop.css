@@ -271,3 +271,28 @@ html.nd-active body>main .workspace{position:absolute!important;z-index:auto!imp
 }
 #nd-desktop .nd-main-art .nd-art-intro-card:active{background:rgba(255,255,255,.18)}
 #nd-desktop .nd-art-intro-card .nd-art-cursor{right:7%;bottom:4.7%}
+
+/* Matching mini blue folders for the five sidebar destinations, without
+   changing the desktop folder grid, dock icons, or navigation actions. */
+#nd-desktop .nd-sidebar{
+ min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#cad9df transparent
+}
+#nd-desktop .nd-sidebar>button{
+ display:flex;align-items:center;gap:6px;flex:none;min-width:0;
+ white-space:nowrap;text-align:left
+}
+#nd-desktop .nd-sidebar-folder{
+ position:relative;display:block;flex:0 0 13px;width:13px;height:9px;
+ margin-top:2px;border:1px solid #78b7d0;border-radius:1px;
+ background:linear-gradient(155deg,#bce8f6,#68b8df);box-shadow:0 1px 1px #48687d20;
+ pointer-events:none
+}
+#nd-desktop .nd-sidebar-folder::before{
+ content:"";position:absolute;top:-3px;left:0;width:6px;height:3px;
+ background:#9bd9ee;border:1px solid #78b7d0;border-bottom:0;border-radius:1px 2px 0 0
+}
+@media(max-width:650px){
+ #nd-desktop .nd-sidebar>button{gap:4px}
+ #nd-desktop .nd-sidebar-folder{flex-basis:12px;width:12px;height:8px}
+}
