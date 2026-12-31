@@ -1,0 +1,62 @@
+/* iOS Home Screen web app: reserve the physical status and home-indicator
+   areas ourselves, rather than allowing the system's translucent edge to
+   overlap the menu text. Safari tabs, Android and desktop remain unchanged. */
+html.ios-home-app {
+ --nd-safe-top: env(safe-area-inset-top, 0px);
+ --nd-safe-right: env(safe-area-inset-right, 0px);
+ --nd-safe-bottom: env(safe-area-inset-bottom, 0px);
+ --nd-safe-left: env(safe-area-inset-left, 0px);
+}
+html.ios-home-app.nd-active,
+html.ios-home-app.nd-active body {
+ background-color:#80afd8;
+}
+html.ios-home-app.nd-active #nd-desktop,
+html.ios-home-app.nd-active body>main{
+ inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
+ width:auto!important;
+ height:auto!important;
+}
+html.ios-home-app #nd-desktop .nd-menubar{
+ background:#e9eff5;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ filter:none!important;
+}
+html.ios-home-app.nd-active body>main .workspace{
+ width:auto!important;
+ height:auto!important;
+}
+@media(max-width:650px){
+ html.ios-home-app.nd-active body>main .workspace>.window:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden]){
+  inset:var(--nd-menu-bottom,calc(var(--nd-safe-top) + 29px)) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
+  width:auto!important;
+  height:auto!important;
+ }
+ html.ios-home-app #reader[open],
+ html.ios-home-app dialog.ng-viewer:not(.login-window):not(#reader)[open]{
+  inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:none!important;
+  max-height:none!important;
+ }
+}
+@media(min-width:651px){
+ html.ios-home-app.nd-active body>main .workspace>.window.maximized:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden]),
+ html.ios-home-app #reader.reader-max[open]{
+  inset:var(--nd-menu-bottom,calc(var(--nd-safe-top) + 29px)) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
+  width:auto!important;
+  height:auto!important;
+ }
+}
+/* The writing page is navigated to from the installed app. */
+html.ios-home-app body.nero-editor-page #editor-window{
+ inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
+}
+html.ios-home-app.auth-locked dialog.login-window.crt-login .crt-stage{
+ padding-top:max(40px,var(--nd-safe-top));
+ padding-bottom:max(40px,var(--nd-safe-bottom));
+ padding-left:max(24px,var(--nd-safe-left));
+ padding-right:max(24px,var(--nd-safe-right));
+}

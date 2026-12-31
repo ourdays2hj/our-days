@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ko" class="auth-locked"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nero World</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+(function(){
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(navigator.standalone===true||(ios&&window.matchMedia('(display-mode: standalone)').matches)){
+  document.documentElement.classList.add('ios-home-app');
+  document.querySelector('meta[name="viewport"]').content='width=device-width,initial-scale=1,viewport-fit=cover';
+ }
+})();
+</script><meta name="robots" content="noindex,nofollow"><title>Nero World</title>
 <style id="auth-privacy-gate">html.auth-locked,html.auth-locked body{background:#78aee0!important;background-image:none!important;overflow:hidden!important}html.auth-locked body>*:not(dialog.login-window){visibility:hidden!important;pointer-events:none!important}html.auth-locked body>*:not(dialog.login-window) *{visibility:hidden!important;pointer-events:none!important}html.auth-locked dialog.login-window{visibility:visible!important;position:fixed!important;inset:0!important;margin:auto!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}html.auth-locked dialog.login-window::backdrop{background:#91acc8!important;opacity:1!important}html.auth-locked body::before,html.auth-locked body::after{visibility:hidden!important}</style>
 <style>html,body{margin:0;background:#78aee0}html:not(.nd-active) body>main,html:not(.nd-active) #nd-desktop{visibility:hidden!important;pointer-events:none!important}</style>
 <link rel="stylesheet" href="crt-login.css?v=rosecloud1">
@@ -18,6 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nero World">
+<link rel="stylesheet" href="nero-ios-home.css?v=clearbar1">
 </head><body>
 <main><div class="workspace">
 <section class="window" id="today" hidden><h2>Diary</h2></section>
