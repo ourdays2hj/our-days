@@ -1,62 +1,60 @@
-/* iOS Home Screen web app: reserve the physical status and home-indicator
-   areas ourselves, rather than allowing the system's translucent edge to
-   overlap the menu text. Safari tabs, Android and desktop remain unchanged. */
-html.ios-home-app {
- --nd-safe-top: env(safe-area-inset-top, 0px);
- --nd-safe-right: env(safe-area-inset-right, 0px);
- --nd-safe-bottom: env(safe-area-inset-bottom, 0px);
- --nd-safe-left: env(safe-area-inset-left, 0px);
+/* iOS installed web app only. Use the original viewport, without the
+   previous safe-area offsets or viewport-fit=cover that reduced the desktop. */
+html.ios-home-app.nd-active{
+ overflow:hidden!important;
+ --nd-ios-edge-gap:32px;
 }
-html.ios-home-app.nd-active,
-html.ios-home-app.nd-active body {
- background-color:#80afd8;
+html.ios-home-app.nd-active body{
+ position:fixed;
+ inset:0;
+ width:auto;
+ height:auto;
+ margin:0;
+ overflow-x:hidden;
+ overflow-y:auto;
+ overscroll-behavior:none;
+ -webkit-overflow-scrolling:touch;
 }
-html.ios-home-app.nd-active #nd-desktop,
-html.ios-home-app.nd-active body>main{
- inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
- width:auto!important;
- height:auto!important;
+/* Keep wallpaper and dock at the original bottom edge of the viewport.
+   No additional safe-area offsets. */
+html.ios-home-app.nd-active #nd-desktop{
+ inset:0;
+ width:auto;
+ height:auto;
 }
 html.ios-home-app #nd-desktop .nd-menubar{
+ top:var(--nd-ios-edge-gap);
  background:#e9eff5;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
  filter:none!important;
 }
+html.ios-home-app #nd-desktop .nd-launcher{
+ top:calc(34px + var(--nd-ios-edge-gap));
+}
+/* Only the stage's top changes; its bottom and dock remain untouched. */
+html.ios-home-app #nd-desktop .nd-stage{
+ top:calc(42px + var(--nd-ios-edge-gap));
+}
 html.ios-home-app.nd-active body>main .workspace{
- width:auto!important;
+ top:calc(40px + var(--nd-ios-edge-gap))!important;
  height:auto!important;
 }
 @media(max-width:650px){
- html.ios-home-app.nd-active body>main .workspace>.window:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden]){
-  inset:var(--nd-menu-bottom,calc(var(--nd-safe-top) + 29px)) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
-  width:auto!important;
-  height:auto!important;
+ html.ios-home-app #nd-desktop .nd-stage{
+  top:calc(36px + var(--nd-ios-edge-gap));
  }
- html.ios-home-app #reader[open],
- html.ios-home-app dialog.ng-viewer:not(.login-window):not(#reader)[open]{
-  inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
-  width:auto!important;
-  height:auto!important;
-  max-width:none!important;
-  max-height:none!important;
+ html.ios-home-app.nd-active body>main .workspace{
+  top:calc(36px + var(--nd-ios-edge-gap))!important;
  }
-}
-@media(min-width:651px){
- html.ios-home-app.nd-active body>main .workspace>.window.maximized:is(#library,#gallery,#memo,#today,#neroIntro):not([hidden]),
- html.ios-home-app #reader.reader-max[open]{
-  inset:var(--nd-menu-bottom,calc(var(--nd-safe-top) + 29px)) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
-  width:auto!important;
-  height:auto!important;
+ /* The full-screen app windows keep their normal bottom edge. Shift them
+    together with the menu so it does not obscure additional controls. */
+ html.ios-home-app.nd-active body>main .workspace>.window:is(#library,#gallery,#memo,#today):not([hidden]){
+  top:var(--nd-ios-edge-gap)!important;
+  height:calc(100dvh - var(--nd-ios-edge-gap))!important;
  }
-}
-/* The writing page is navigated to from the installed app. */
-html.ios-home-app body.nero-editor-page #editor-window{
- inset:var(--nd-safe-top) var(--nd-safe-right) var(--nd-safe-bottom) var(--nd-safe-left)!important;
-}
-html.ios-home-app.auth-locked dialog.login-window.crt-login .crt-stage{
- padding-top:max(40px,var(--nd-safe-top));
- padding-bottom:max(40px,var(--nd-safe-bottom));
- padding-left:max(24px,var(--nd-safe-left));
- padding-right:max(24px,var(--nd-safe-right));
+ html.ios-home-app.nd-active body>main .workspace>#neroIntro.window:not([hidden]){
+  top:calc(29px + var(--nd-ios-edge-gap))!important;
+  height:calc(100dvh - 29px - var(--nd-ios-edge-gap))!important;
+ }
 }
